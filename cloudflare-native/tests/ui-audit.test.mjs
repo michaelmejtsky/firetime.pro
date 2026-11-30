@@ -165,3 +165,13 @@ test('mobile navigation puts availability in the bar and standby in More for sta
   }finally{x.close();}
  }
 });
+
+test('system-admin push status finishes without selecting a company and exposes lookup errors',async()=>{
+ const x=await ui('b');try{
+  await x.view('profile');await x.click('[data-act="pushRefresh"]');
+  assert.ok(x.w.eval('ST.pushSettings'));assert.doesNotMatch(x.w.document.querySelector('#content').textContent,/Push-Status wird ermittelt/);
+  x.w.eval("ST.pushSettings={error:'Synthetischer Verbindungsfehler'};page();");
+  assert.match(x.w.document.querySelector('#content').textContent,/Push-Prüfung fehlgeschlagen: Synthetischer Verbindungsfehler/);
+  assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});

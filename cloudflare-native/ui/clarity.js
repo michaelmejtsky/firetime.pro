@@ -347,3 +347,41 @@ api=function(name,p={}){
  return UI_AVAIL_API(name,p).then(result=>{if(['availabilitySave','availabilitySubmit'].includes(name))try{localStorage.removeItem(key);}catch{}return result;});
 };
 page=function(){const result=UI_AVAIL_PAGE();if(ST.h?.me)uiAvailRememberRoute();return result;};
+
+function uiPushTimeout(promise,message='Push-Prüfung dauert zu lange. Bitte erneut versuchen.'){
+ let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),12000);})]).finally(()=>clearTimeout(timer));
+}
+ftPushRefresh_=async function(force=false){
+ if(!ST.token||!me()?.id||FT_PUSH_FETCHING)return;
+ if(ST.pushSettings&&!force)return;
+ FT_PUSH_FETCHING=true;const userId=me().id,companyId=firm()?.id||'';
+ try{
+  const [info,status]=await uiPushTimeout(Promise.all([rpc('pushInfo'),api('pushStatus',{companyId})]));
+  let subscription=null;
+  if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window){
+   const registration=await uiPushTimeout(navigator.serviceWorker.getRegistration());
+   if(registration)subscription=await uiPushTimeout(registration.pushManager.getSubscription());
+  }
+  const hash=subscription?await ftPushHash_(subscription.endpoint):'',linked=status.devices?.find(x=>x.endpointHash===hash);
+  if(me()?.id!==userId||(firm()?.id||'')!==companyId)return;
+  ST.pushSettings={info,status,onThisDevice:Boolean(linked),deviceId:linked?.id||'',subscription};
+ }catch(err){if(me()?.id===userId)ST.pushSettings={error:String(err.message||err)};}
+ finally{FT_PUSH_FETCHING=false;if(me()?.id===userId&&ST.tab==='profile'){const open=document.querySelector('.ft-notify-settings')?.open;page();const panel=document.querySelector('.ft-notify-settings');if(panel)panel.open=Boolean(open);}}
+};
+const UI_PUSH_PANEL=ftCommNotificationUI_,UI_PUSH_ACTION=action;
+ftCommNotificationUI_=function(){
+ let html=UI_PUSH_PANEL();
+ if(ST.pushSettings?.error)html=html.replace('Push-Versand muss noch im Cloudflare Worker eingerichtet werden. E-Mail funktioniert weiterhin.',E('Push-Prüfung fehlgeschlagen: '+ST.pushSettings.error));
+ return html.replace('Bitte FT_PUSH_WORKER_URL in den bestehenden Apps-Script-Eigenschaften ergänzen.','Der zentrale Push-Versand ist noch nicht verfügbar. Bitte den Systemadmin informieren.');
+};
+action=async function(button){
+ if(button.dataset.act!=='pushTest')return UI_PUSH_ACTION(button);
+ button.disabled=true;
+ try{
+  const result=await api('pushTest',{companyId:firm()?.id||''});
+  if(result.push?.queued)say('Testbenachrichtigung zum Versand vorgemerkt. Bitte die Mitteilungen auf deinem Gerät prüfen.');
+  else if(result.push?.sent)say('Testbenachrichtigung an den Push-Dienst übergeben.');
+  else throw Error(result.push?.reason||'Kein registriertes Gerät erreichbar.');
+ }catch(err){say('Push: '+String(err.message||err),true);}
+ finally{if(button.isConnected)button.disabled=false;}
+};

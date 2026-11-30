@@ -163,6 +163,8 @@
     "ft_setup",
     "doPost",
     "doGet",
+    "ft_pushRegister_",
+    "ft_pushTest_",
     "ft_timerStart_",
     "ft_timerPauseAction_",
     "ft_timerClose_",

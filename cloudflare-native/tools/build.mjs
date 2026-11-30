@@ -52,6 +52,12 @@ const overrides={
 const names=ast.body.filter(x=>x.type==='FunctionDeclaration').map(x=>x.id.name);
 for(const name of Object.keys(overrides))if(!names.includes(name))throw Error('Missing override '+name);
 let native=source;
+for(const name of ['ft_pushRegister_','ft_pushTest_']){
+ const node=ast.body.find(x=>x.type==='FunctionDeclaration'&&x.id.name===name);
+ overrides[name]=source.slice(node.start,node.end)
+  .replace("if(actor.role==='SYSADMIN'&&!actor.companyId)throw Error('Bitte zuerst eine Firma öffnen.');",'')
+  .replace('const c=ft_company_(actor,p.companyId||actor.companyId);',"const c=actor.role==='SYSADMIN'&&!actor.companyId&&!p.companyId?{id:''}:ft_company_(actor,p.companyId||actor.companyId);");
+}
 // Incidents can start at any hour and end only when the employee stops them.
 // Keep the 19:00 safeguard for ordinary work and the legacy deployment.
 for(const [name,from,to] of [
@@ -103,6 +109,9 @@ for(const file of ['index.html','sw.js','manifest.webmanifest','.nojekyll'])fs.c
 const webManifest=JSON.parse(fs.readFileSync(path.join(root,'dist/public/manifest.webmanifest'),'utf8'));Object.assign(webManifest,{id:'/',start_url:'/',scope:'/',description:'Arbeitszeiten, Bereitschaften, Aufgaben und Urlaubsverwaltung',theme_color:'#142e56',background_color:'#0b1d35'});fs.writeFileSync(path.join(root,'dist/public/manifest.webmanifest'),JSON.stringify(webManifest,null,2));
 fs.cpSync(path.join(repo,'assets'),path.join(root,'dist/public/assets'),{recursive:true});
 let html=fs.readFileSync(path.join(root,'dist/public/index.html'),'utf8');
+html=html.replace("await api('pushRegister',{companyId:firm().id,subscription:json", "await api('pushRegister',{companyId:firm()?.id||'',subscription:json")
+ .replace("await api('pushUnregister',{companyId:firm().id,deviceId:","await api('pushUnregister',{companyId:firm()?.id||'',deviceId:")
+ .replace('const registration=await navigator.serviceWorker.ready;',"const registration=await uiPushTimeout(navigator.serviceWorker.ready,'App-Dienst startet nicht. Bitte FireTime schließen und neu öffnen.');");
 html=html.replace('month:monthOf(new Date()),rules:',"month:(new URLSearchParams(location.search).get('tab')==='availability'&&/^\\d{4}-(0[1-9]|1[0-2])$/.test(new URLSearchParams(location.search).get('month')||'')?new URLSearchParams(location.search).get('month'):monthOf(new Date())),rules:");
 html=html.replace("if(ST.token&&FT_LOAD_SEQ===shellSeq&&ST.tab==='dashboard'&&ST.cid===initialCid)\n      load();", "if(ST.token&&FT_LOAD_SEQ===shellSeq&&['dashboard','availability'].includes(ST.tab)&&ST.cid===initialCid){\n      if(ST.tab==='availability')ST.availMonth='';\n      load();}");
 html=html.replace("top=['dashboard','time','standby','messages']","top=['dashboard','time','availability','messages']")
