@@ -170,7 +170,7 @@ submit=async function(form){
  if(form.getAttribute('id')==='uiTaskCreateForm'){
   const button=form.querySelector('button[type=submit]');button.disabled=true;
   try{const p=fields(form),recipientIds=[...form.querySelectorAll('[name="recipientIds"]:checked')].map(x=>x.value);if(!recipientIds.length)throw Error('Bitte mindestens einen Mitarbeiter auswählen.');
-   const photo=await ftCommPhotoData_(form.elements.namedItem('photo'));const result=await api('tasksCreate',{companyId:firm().id,kind:'TASK',recipientIds,title:p.title,body:p.body,dueDate:p.dueDate||'',photo});
+   const photo=await ftCommPhotoData_(form.elements.namedItem('photo'));const result=await api('tasksCreate',{companyId:firm().id,kind:'TASK',requiredQualificationId:form.elements.namedItem('requiredQualificationId')?.value||'',recipientIds,title:p.title,body:p.body,dueDate:p.dueDate||'',photo});
    ST.commCompose=false;ST.uiTaskFilter='OPEN';ST.commOpen=result.threads?.[0]?.id||'';await ftCommFetch_(true);say(result.created+' Aufgabe'+(result.created===1?'':'n')+' zugeordnet.');
   }catch(err){say(err.message,true);}finally{if(button.isConnected)button.disabled=false;}return;
  }

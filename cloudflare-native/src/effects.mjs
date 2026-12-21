@@ -80,7 +80,7 @@ export async function drainOutbox(env,{jobIds=[]}={}){
     if(!response.ok)throw Error('E-Mail-Zustellung HTTP '+response.status);}
    }else if(job.kind==='push'){
     if(env.PUSH_ENABLED!=='true'||!pushConfigured(env))throw Error('Push-Zustellung deaktiviert.');
-    const kind=payload.notification.kind,tab=/AVAILABILITY/.test(kind)?'availability':/SHIFT|HANDOVER|PLAN|DUTY/.test(kind)?'standby':/TIMER/.test(kind)?'time':/LEAVE/.test(kind)?'leave':/SICK/.test(kind)?'sick':/MONTH/.test(kind)?'reports':'messages';
+    const kind=payload.notification.kind,tab=/FIREPASS/.test(kind)?'profile':/AVAILABILITY/.test(kind)?'availability':/SHIFT|HANDOVER|PLAN|DUTY/.test(kind)?'standby':/TIMER/.test(kind)?'time':/LEAVE/.test(kind)?'leave':/SICK/.test(kind)?'sick':/MONTH/.test(kind)?'reports':'messages';
     const results=await Promise.all(payload.devices.map(device=>pushOne(env,{id:device.id,subscription:{endpoint:device.endpoint,p256dh:device.p256dh,auth:device.auth}},{...payload.notification,url:'/?tab='+tab})));
     gone=results.filter(x=>x.gone||x.invalid).map(x=>x.id);
     const failed=results.filter(x=>!x.ok&&!x.gone&&!x.invalid);

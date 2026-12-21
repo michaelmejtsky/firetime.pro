@@ -440,6 +440,30 @@
     "start",
     "end"
   ],
+  "QualificationTypes": [
+    "id",
+    "companyId",
+    "name",
+    "updatedBy",
+    "updatedAt"
+  ],
+  "EmployeeQualifications": [
+    "id",
+    "companyId",
+    "userId",
+    "qualificationId",
+    "held",
+    "updatedBy",
+    "updatedAt"
+  ],
+  "FirePassRecords": [
+    "id",
+    "companyId",
+    "userId",
+    "lastTraining",
+    "updatedBy",
+    "updatedAt"
+  ],
   "EmployeePreferences": [
     "id",
     "companyId",

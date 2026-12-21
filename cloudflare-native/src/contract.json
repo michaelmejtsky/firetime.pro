@@ -39,11 +39,17 @@
     "AbsencePdfArchive",
     "TimeBalanceStarts",
     "TimerPauseEvents",
+    "QualificationTypes",
+    "EmployeeQualifications",
+    "FirePassRecords",
     "EmployeePreferences",
     "ActivityBreakPolicies",
     "CalendarMirrors"
   ],
   "actions": [
+    "qualificationsGet",
+    "qualificationsSave",
+    "qualificationTypeSave",
     "invitationStatus",
     "productionStatus",
     "gmailConnect",

@@ -20,6 +20,7 @@ function ft_tasksCreate_(actor,p){
  if(!Array.isArray(p.recipientIds)||!p.recipientIds.length||p.recipientIds.length>50)throw Error('Bitte 1 bis 50 Mitarbeiter auswählen.');
  const ids=[...new Set(p.recipientIds.map(String))];if(ids.length!==p.recipientIds.length)throw Error('Mitarbeiter wurde doppelt ausgewählt.');
  for(const id of ids){const u=ft_user_(actor,id);if(u.companyId!==c.id||u.status!=='ACTIVE'||u.role!=='STAFF')throw Error('Mitarbeiterauswahl ist nicht zulässig.');}
+ if(p.requiredQualificationId){const q=String(p.requiredQualificationId);if(q!=='firepass'&&!ft_qualCatalog_(c.id).some(t=>t.id===q))throw Error('Ungültige Qualifikation.');if(ids.some(id=>!ft_qualMatches_(c.id,id,q)))throw Error('Ein ausgewählter Mitarbeiter hat die benötigte Qualifikation nicht.');}
  // Validate the whole recipient set before creating a task/file or queueing a notification.
  const threads=[];let sharedAttachment='';for(const id of ids){
   const r=ft_commCreate_(actor,{...p,photo:threads.length?undefined:p.photo,kind:'TASK',recipientId:id});
@@ -114,6 +115,9 @@ function ft_reportApi_(actor,p){const result=ft_legacy_reportApi_(actor,p);resul
 function ft_pushStatus_(actor){const result=ft_legacy_pushStatus_(actor);result.deliveryConfigured=Boolean(runtime.pushEnabled&&runtime.env.VAPID_PRIVATE_JWK&&runtime.env.VAPID_PUBLIC_KEY);return result;}
 function ft_api(token,action,p){
  const actor=ft_auth_(token);p=p||{};
+ if(action==='qualificationsGet')return ft_qualGet_(actor,p);
+ if(action==='qualificationsSave')return ft_qualSave_(actor,p);
+ if(action==='qualificationTypeSave')return ft_qualTypeSave_(actor,p);
  if(runtime.env.CALENDAR_AUTH==='oauth'&&['companyUpdate','userUpdate','userCreate'].includes(action)&&(p.calendarId!==undefined||p.calendarOn!==undefined))throw Error('Kalender bitte im Bereich Google Kalender verbinden und speichern.');
  if(action==='reportSubmissions')return ft_reportSubmissions_(actor,p);
  if(action==='yearOverview')return ft_yearOverview_(actor,p);
