@@ -48,7 +48,7 @@ test('shipped interface renders every available staff, admin and system-admin vi
 });
 test('employee task tabs expose acceptance, required completion photo, returned tasks and the completed archive',async()=>{
  const x=await ui();try{
-  await x.view('messages');assert.match(x.w.document.querySelector('#content').textContent,/Meine Aufgaben/);
+  await x.view('messages');assert.equal(x.w.document.querySelector('.top h1').textContent,'Aufgaben');
   assert.ok(!x.w.document.querySelector('[data-act="ui:taskNew"]'));
   await x.click('[data-act="commAccept"][data-id="open"]');assert.equal(record(x.env,'CommThreads','open').status,'ACCEPTED');
   await x.click('[data-key="uiTaskFilter"][data-id="ACCEPTED"]');
@@ -136,6 +136,9 @@ test('availability selection keeps its fold open and survives reload in the same
  try{
   await x.view('availability');await x.click('[data-act="ui:availabilityMonth"][data-id="2026-12"]');
   const editor=x.w.document.querySelector('#uiAvailabilityEditor');assert.ok(editor);editor.open=true;
+  assert.equal(editor.querySelector('summary').textContent,'Tage auswählen');
+  assert.ok(!editor.contains(x.w.document.querySelector('#monthPick')),'Month selection stays outside the day editor');
+  assert.ok(!editor.querySelector('.card'),'The day editor has no second card around it');
   await x.click('[data-act="availDay"][data-id="5"]');
   assert.equal(x.w.document.querySelector('#uiAvailabilityEditor').open,true);assert.equal(x.w.eval('ST.avail[5]'),'YES');
   await x.click('[data-act="availDay"][data-id="6"]');
@@ -152,6 +155,40 @@ test('availability selection keeps its fold open and survives reload in the same
   assert.deepEqual(reloaded.errors,[]);
  }finally{reloaded.close();}
  const other=await ui('2',{storage,url});try{await other.view('availability');assert.notEqual(other.w.eval('ST.avail[5]'),'YES');}finally{other.close();}
+});
+
+test('employee handbook is shipped and reachable; personal settings keep their forms inside labelled folds',async()=>{
+ const handbook=fs.readFileSync(new URL('../dist/public/anleitung-mitarbeiter.pdf',import.meta.url));
+ assert.equal(handbook.subarray(0,5).toString(),'%PDF-');
+ const x=await ui();try{
+  await x.view('profile');const root=x.w.document.querySelector('#content');
+  assert.equal(root.firstElementChild.querySelector('h2').textContent,'Mein Konto');
+  assert.ok(root.querySelector('#passwordForm').closest('details.ui-fold'));
+  assert.equal(root.querySelector('#passwordForm').closest('details.ui-fold').open,false);
+  assert.ok(root.querySelector('#uiQualifications').closest('details.ui-fold'));
+  assert.ok(!root.textContent.includes('Ladezeiten-Diagnose'));
+  assert.ok(x.w.document.querySelector('.ft-mobile-sheet a[href="/anleitung-mitarbeiter.pdf"]'));
+  assert.ok(x.w.document.querySelector('.side a[href="/anleitung-mitarbeiter.pdf"]'));
+  assert.ok(x.w.document.querySelector('.top a[href="/anleitung-mitarbeiter.pdf"]'));
+  assert.equal(x.w.eval("hint('Langer allgemeiner Hinweis')"),'');
+  x.w.eval("ST.pushSettings={error:'Synthetischer Verbindungsfehler'};page();");
+  assert.match(root.textContent,/Synthetischer Verbindungsfehler/);
+  assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});
+
+test('monthly PDF controls remain available while submitting an employee month still updates the backend',async()=>{
+ const x=await ui();try{
+  await x.view('reports');const root=x.w.document.querySelector('#content'),exports=root.querySelector('.work-report-exports');
+  assert.ok(exports);assert.equal(exports.querySelector('summary').textContent,'PDF & Archiv');
+  assert.deepEqual([...exports.querySelectorAll('button')].map(b=>b.dataset.act).sort(),['pdfArchive','pdfLocal','pdfSave']);
+  assert.ok(!exports.contains(root.querySelector('[data-act="submitMonth"]')));
+  await x.click('[data-act="submitMonth"]');
+  const month=x.env.DB.sqlite.prepare("SELECT data FROM records WHERE table_name='Months' AND user_id='u1'").get();
+  assert.equal(JSON.parse(month.data).status,'SUBMITTED');
+  assert.match(x.w.document.querySelector('#content').textContent,/Eingereicht/);
+  assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
 });
 
 test('mobile navigation puts availability in the bar and standby in More for staff and admin',async()=>{
