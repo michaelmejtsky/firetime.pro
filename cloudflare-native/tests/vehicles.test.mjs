@@ -18,7 +18,7 @@ async function fixture(){
   const m=u.pathname.match(/\/events(?:\/([^/]+))?$/);assert.ok(m,'Unexpected request '+url);
   if(mode.readError&&method==='GET')return json({},503);
   if(method==='POST'){
-   const e=JSON.parse(o.body);if(items.has(e.id))return json({},409);e.etag='"v1"';e.status='confirmed';items.set(e.id,e);
+   const e=JSON.parse(o.body);if(items.has(e.id))return json({},409);e.etag='"v1"';e.status='confirmed';items.set(e.id,e);if(mode.afterPost){const hook=mode.afterPost;mode.afterPost=null;await hook();}
    if(mode.race)items.set('race',{id:'race',summary:'Skoda andere Person',start:e.start,end:e.end,etag:'"external"'});
    if(mode.ambiguous){mode.ambiguous=false;throw Error('Synthetische unterbrochene Antwort');}return json(e,201);
   }
@@ -113,5 +113,38 @@ test('a stale request cannot create or restore an event after its reservation wa
   await x.setup();const vehicleId=await x.vehicle();let release,arrived;const gate=new Promise(r=>release=r),ready=new Promise(r=>arrived=r);x.mode.onList=async()=>{arrived();await gate;};
   const booking=x.api('1','vehicleReserve',{vehicleId,start:future+'T08:00',end:future+'T10:00',requestId:randomUUID()});await ready;x.env.DB.sqlite.prepare("UPDATE vehicle_bookings SET status='CANCELLED',lease_until=0").run();release();const r=await booking;
   assert.equal(r.status,'CANCELLED');assert.equal(x.items.size,0);
+ }finally{x.close();}
+});
+
+test('only firm and system admins can block vehicles; blocked bookings fail even with a forged request',async()=>{
+ const x=await fixture();try{
+  await x.setup();const vehicleId=await x.vehicle();
+  await assert.rejects(()=>x.api('1','vehicleBlock',{vehicleId,blocked:true}),/Firmenadmin/);
+  await assert.rejects(()=>x.api('a','vehicleBlock',{companyId:'c2',vehicleId,blocked:true}),/Zugriff/);
+  await x.api('a','vehicleBlock',{vehicleId,blocked:true,reason:'Werkstatt'});assert.equal((await x.state()).vehicles[0].blocked,true);
+  await assert.rejects(()=>x.reserve(),/Werkstatt/);await assert.rejects(()=>x.api('1','vehicleCheck',{vehicleId,start:future+'T08:00',end:future+'T10:00'}),/Werkstatt/);assert.equal(x.items.size,0);
+  const state=await x.state();await x.api('a','vehicleSetup',{calendarId:state.calendarId,revision:state.revision,vehicles:state.vehicles});assert.equal((await x.state()).vehicles[0].blockReason,'Werkstatt');
+  await x.api('b','vehicleBlock',{vehicleId,blocked:false});assert.equal((await x.state()).vehicles[0].blocked,false);assert.equal((await x.reserve()).status,'CONFIRMED');
+ }finally{x.close();}
+});
+test('blocking a vehicle during availability checking stops the pending Google write',async()=>{
+ const x=await fixture();try{
+  await x.setup();const vehicleId=await x.vehicle();x.mode.onList=()=>x.api('a','vehicleBlock',{vehicleId,blocked:true,reason:'Defekt'});
+  const r=await x.api('1','vehicleReserve',{vehicleId,start:future+'T08:00',end:future+'T10:00',requestId:randomUUID()});assert.equal(r.status,'FAILED');assert.match(r.error,/Defekt/);assert.equal(x.items.size,0);
+ }finally{x.close();}
+});
+test('a block arriving after Google insertion rolls back the new event but keeps established reservations',async()=>{
+ const x=await fixture();try{
+  await x.setup();const earlier=await x.reserve('1',{start:future+'T06:00',end:future+'T07:00'}),vehicleId=earlier.vehicleId;
+  x.mode.afterPost=()=>x.api('a','vehicleBlock',{vehicleId,blocked:true,reason:'Nicht fahrbereit'});
+  const r=await x.reserve();assert.equal(r.status,'FAILED');assert.equal(x.items.size,1);assert.equal(x.env.DB.sqlite.prepare('SELECT status FROM vehicle_bookings WHERE id=?').get(earlier.id).status,'CONFIRMED');
+  assert.equal((await x.api('1','vehicleCancel',{id:earlier.id})).status,'CANCELLED');assert.equal(x.items.size,0);
+ }finally{x.close();}
+});
+test('multi-day reservations cover the whole interval and allow an adjacent booking after return',async()=>{
+ const x=await fixture();try{
+  await x.setup();const r=await x.reserve('1',{start:'2030-01-15T16:30',end:'2030-01-18T08:00'});assert.equal(r.status,'CONFIRMED');
+  assert.equal((await x.api('1','vehicleCheck',{vehicleId:r.vehicleId,start:'2030-01-16T08:00',end:'2030-01-16T10:00'})).available,false);
+  assert.equal((await x.reserve('2',{start:'2030-01-18T08:00',end:'2030-01-18T09:00'})).status,'CONFIRMED');
  }finally{x.close();}
 });

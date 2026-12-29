@@ -12,7 +12,7 @@ function ft_employeePrefSave_(actor,u,p){
  ft_audit_(actor,'EMPLOYEE_PREFERENCES','EmployeePreferences',row.id,before,row);
 }
 function ft_userCreate_(actor,p){const result=ft_legacy_userCreate_(actor,p);const u=ft_one_('Users',result.user?.id);if(u){ft_employeePrefSave_(actor,u,p);result.user=ft_safe_(u);}return result;}
-function ft_userUpdate_(actor,p){const result=ft_legacy_userUpdate_(actor,p);ft_employeePrefSave_(actor,ft_user_(actor,p.id),p);return ft_safe_(ft_user_(actor,p.id));}
+function ft_userUpdate_(actor,p){ft_legacy_userUpdate_(actor,p);const user=ft_user_(actor,p.id);ft_employeePrefSave_(actor,user,p);if(p.email!==undefined)ft_loginEmailSet_(actor,user,p.email);return ft_safe_(user);}
 function ft_commThreads_(){return ft_legacy_commThreads_().filter(x=>x.kind==='TASK');}
 function ft_commCreate_(actor,p){if(p.kind!=='TASK')throw Error('Es können nur Aufgaben erstellt werden.');return ft_legacy_commCreate_(actor,p);}
 function ft_tasksCreate_(actor,p){
@@ -115,6 +115,7 @@ function ft_reportApi_(actor,p){const result=ft_legacy_reportApi_(actor,p);resul
 function ft_pushStatus_(actor){const result=ft_legacy_pushStatus_(actor);result.deliveryConfigured=Boolean(runtime.pushEnabled&&runtime.env.VAPID_PRIVATE_JWK&&runtime.env.VAPID_PUBLIC_KEY);return result;}
 function ft_api(token,action,p){
  const actor=ft_auth_(token);p=p||{};
+ if(action==='accountEmailUpdate')return ft_accountEmailUpdate_(actor,p);
  if(action==='qualificationsGet')return ft_qualGet_(actor,p);
  if(action==='qualificationsSave')return ft_qualSave_(actor,p);
  if(action==='qualificationTypeSave')return ft_qualTypeSave_(actor,p);

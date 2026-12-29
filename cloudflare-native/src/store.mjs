@@ -99,6 +99,7 @@ export async function commit(env,snapshot,runtime,{receipt=null,failure=false}={
   for(const [key,value] of propertyWrites)statements.push(statement(db,'INSERT INTO properties VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',key,value));
   for(const m of objects)statements.push(statement(db,'INSERT INTO objects(id,name,mime,size,sha256,trashed) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET trashed=excluded.trashed',m.id,m.name,m.mime,m.size,m.sha256,m.trashed));
   for(const j of jobs)statements.push(statement(db,"INSERT INTO outbox(id,kind,payload,created_at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET status='QUEUED',attempts=0,available_at=0,lease_until=0,error='',payload=excluded.payload WHERE outbox.status='ERROR'",j.id,j.kind,JSON.stringify(j.payload),j.created_at));
+  if(!failure)for(const change of runtime.emailChanges||[])statements.push(statement(db,"UPDATE outbox SET status='CANCELLED',error=? WHERE kind='mail' AND status IN ('QUEUED','RETRY','ERROR','RUNNING') AND lease_until<? AND lower(trim(json_extract(payload,'$.message.to')))=?",'Anmelde-E-Mail geändert; Nachricht an die bisherige Adresse aufgehoben.',Date.now(),change.oldEmail));
   if(receipt)statements.push(statement(db,'INSERT INTO request_receipts VALUES(?,?,?,?,?)',receipt.id,receipt.actorId,receipt.hash,JSON.stringify(receipt.response),Date.now()+86400000));
   statements.push(statement(db,"UPDATE metadata SET value=CAST(CAST(value AS INTEGER)+1 AS TEXT) WHERE key='revision'"),statement(db,'DELETE FROM commit_guards WHERE id=?',guard));
   await db.batch(statements);return true;
@@ -106,6 +107,7 @@ export async function commit(env,snapshot,runtime,{receipt=null,failure=false}={
   // A batch may have committed even if its response was lost. Never remove a committed file.
   for(const id of uploaded)try{const live=await statement(db,'SELECT id FROM objects WHERE id=? AND trashed=0',id).first();if(!live)await storage.delete(id);}catch{}
   if(/commit_guards|NOT NULL/.test(String(err.message)))throw new Conflict('Daten wurden gleichzeitig geändert. Bitte erneut laden.');
+  if(/UNIQUE constraint failed: records.email|users_email_unique/.test(String(err.message)))throw Object.assign(Error('Diese E-Mail-Adresse wird bereits für einen Zugang verwendet.'),{status:409});
   throw err;
  }
 }

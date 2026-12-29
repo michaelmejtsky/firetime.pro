@@ -53,6 +53,8 @@
     "vehicleReserve",
     "vehicleCancel",
     "vehicleResolve",
+    "vehicleBlock",
+    "accountEmailUpdate",
     "qualificationsGet",
     "qualificationsSave",
     "qualificationTypeSave",

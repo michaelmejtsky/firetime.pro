@@ -411,7 +411,7 @@
           "items": [
             "Wähle oben den <b>Monat</b>. Unter <b>Fahrzeug anzeigen</b> kannst du die Liste auf ein Fahrzeug einschränken.",
             "Tippe im Kalender auf einen <b>Tag</b>. Darunter stehen die Reservierungen mit Name, Beginn und Ende. Mit <b>Alle Tage anzeigen</b> öffnest du wieder die ganze Monatsliste.",
-            "Mit <b>Aktualisieren</b> lädst du den aktuellen Kalenderstand. Die Fahrzeugkarten zeigen mit „Jetzt frei“ bzw. „Jetzt reserviert“ den Stand zum Zeitpunkt des Abrufs."
+            "Mit <b>Aktualisieren</b> lädst du den aktuellen Stand. Die Fahrzeugkarten zeigen „Jetzt frei“, „Jetzt reserviert“ oder „Gesperrt“. Ein gesperrtes Fahrzeug kannst du nicht buchen; die Freigabe erfolgt durch den Firmen- oder Systemadmin."
           ]
         },
         {
@@ -422,7 +422,7 @@
           "type": "steps",
           "items": [
             "Öffne <b>Fahrzeug reservieren</b> und wähle das <b>Fahrzeug</b>. Dein Name ist bereits eingetragen. Der Firmenadmin kann auch für einen Mitarbeiter buchen.",
-            "Wähle den <b>Tag</b> sowie <b>Von</b> und <b>Bis</b>. Geht die Reservierung über Mitternacht oder mehrere Tage, trage unter <b>Mehrere Tage</b> den letzten Tag ein.",
+            "Trage unter <b>Beginn</b> das <b>Datum von</b> und die <b>Uhrzeit von</b> ein. Unter <b>Ende</b> stehen <b>Datum bis</b> und <b>Uhrzeit bis</b>. Für mehrere Tage wählst du dort das Rückgabedatum, z. B. 15.01., 08:00 bis 17.01., 16:00.",
             "Tippe auf <b>Verfügbarkeit prüfen</b>. Ist das Fahrzeug frei, tippe auf <b>Reservieren</b>. Beim Speichern wird der Zeitraum nochmals geprüft.",
             "Kontrolliere, ob die Buchung als <b>Reserviert</b> in der Liste steht. Sie wird auch in den bestehenden BSB-Fahrzeugkalender eingetragen."
           ]
@@ -438,7 +438,7 @@
         {
           "type": "box",
           "title": "Die Reservierung wurde noch nicht bestätigt?",
-          "text": "„Wird geprüft“ ist noch keine bestätigte Buchung. Nutze beim Eintrag „Status prüfen“. Bei „Nicht reserviert“ oder „Überschneidung“ wähle einen anderen Zeitraum. Termine ohne eindeutige Fahrzeugzuordnung sperren vorerst alle Fahrzeuge im betroffenen Zeitraum; der Firmenadmin kann die Zuordnung unter „Fahrzeuge & Kalender einrichten“ ergänzen."
+          "text": "„Wird geprüft“ ist noch keine bestätigte Buchung. Nutze beim Eintrag „Status prüfen“. Bei „Nicht reserviert“ oder „Überschneidung“ wähle einen anderen Zeitraum. Bei einer Fahrzeugsperre bleiben vorhandene Reservierungen stehen. Kläre mit dem Firmenadmin, ob du deine Buchung stornieren sollst."
         }
       ]
     },
@@ -646,7 +646,7 @@
     },
     {
       "id": "konto",
-      "title": "Persönlichen Kalender und Passwort verwalten",
+      "title": "Kalender und Anmeldedaten verwalten",
       "path": "Mehr → Mein Konto",
       "blocks": [
         {
@@ -655,7 +655,7 @@
         },
         {
           "type": "p",
-          "text": "Der Firmenadmin kann auch einen Mitarbeiterkalender über das Firmenkonto zuordnen. Frage zuerst nach, ob bereits ein Kalender für dich vorgesehen ist. Veröffentlichte Bereitschaften und Aufgaben mit Frist werden in den zugeordneten Kalender übertragen. Die Google-Verbindung allein veröffentlicht noch keinen Dienstplan."
+          "text": "Der Firmenadmin kann dir unter <b>Mitarbeiter → Kalender</b> einen persönlichen Kalender zuordnen. Frage zuerst nach, ob bereits ein Kalender für dich vorgesehen ist. Veröffentlichte Bereitschaften und Aufgaben mit Frist werden dorthin übertragen. Die Google-Verbindung allein veröffentlicht noch keinen Dienstplan."
         },
         {
           "type": "h",
@@ -664,9 +664,17 @@
         {
           "type": "p",
           "text": "Unter <b>Passwort ändern</b> gibst du das bisherige und das neue Passwort ein und speicherst. Bei einem vergessenen Passwort kannst du einen Rücksetzlink per E-Mail anfordern. <b>Abmelden</b> findest du unter „Mehr“ bzw. am Computer in der Seitenleiste."
+        },
+        {
+          "type": "h",
+          "text": "Anmelde-E-Mail ändern"
+        },
+        {
+          "type": "p",
+          "text": "Öffne unter „Mein Konto“ den Punkt <b>Anmelde-E-Mail ändern</b>. Trage die neue Adresse und dein aktuelles Passwort ein und tippe auf <b>E-Mail speichern</b>. Beim nächsten Login verwendest du die neue Adresse; dein Passwort bleibt gleich. Der Firmenadmin kann die Adresse auch unter <b>Mitarbeiter → Bearbeiten</b> korrigieren."
         }
       ],
-      "shortTitle": "Kalender & Passwort"
+      "shortTitle": "Kalender & Anmeldedaten"
     },
     {
       "id": "ausbildungen",

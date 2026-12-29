@@ -1,11 +1,12 @@
 # Fahrzeugreservierungen
 
 In FireTime unter **Mehr → Fahrzeuge**. Die Mitarbeiter wählen Fahrzeug, Name,
-Tag und Uhrzeit von–bis. Für mehrere Tage gibt es ein optionales Enddatum.
+Datum und Uhrzeit für Beginn und Ende. Beide Datumsfelder sind immer sichtbar;
+bei mehrtägiger Buchung wird das Rückgabedatum im Feld „Datum bis“ eingetragen.
 
 ## Einmalige Einrichtung durch den Firmenadmin
 
-1. Das Firmenkonto unter Firmenprofil → Google Kalender verbinden. Das verbundene
+1. Das Firmenkonto unter Firmenprofil → Bereitschaft – Hauptkalender verbinden. Das verbundene
    Konto braucht Schreibzugriff auf den bestehenden Fahrzeugkalender.
 2. Unter Fahrzeuge → Fahrzeuge & Kalender einrichten die Vorgaben prüfen.
    Bei BSB3100 sind die vom Betreiber angegebene Kalender-ID und Skoda, Cupra,
@@ -47,3 +48,24 @@ Es werden keine Teilnehmer eingeladen oder E-Mails versendet.
 Die Tabellen aus `0003_vehicles.sql` werden beim ersten berechtigten Aufruf
 idempotent angelegt; bei einer neuen Instanz sind sie im Initialschema enthalten.
 Sie sind von den Lohn-, Urlaubs- und Zeiterfassungsdaten getrennt.
+
+## Fahrzeuge sperren
+
+Firmenadmin und Systemadmin können auf der Fahrzeugkarte „Fahrzeug sperren“
+wählen und einen optionalen Grund eingeben. „Freigeben“ hebt die Sperre auf.
+Gesperrte Fahrzeuge bleiben in der Übersicht sichtbar, fehlen aber in der
+Buchungsauswahl. Der Server prüft die Sperre beim Anlegen und erneut vor dem
+Google-Schreibzugriff sowie vor der Bestätigung. Kommt die Sperre während des
+Eintragens hinzu, wird nur die noch unbestätigte eigene Buchung zurückgenommen.
+Bestehende bestätigte Reservierungen bleiben erhalten und können wie bisher
+separat storniert werden. Die Sperre gilt für neue Buchungen über FireTime;
+direkte Änderungen in Google Calendar werden dadurch nicht gesperrt.
+
+## Bereitschaftskalender
+
+Der Firmen-Hauptkalender für Bereitschaftsdienste steht unter
+**Mehr → Firmenprofil → Bereitschaft – Hauptkalender**. Persönliche Kalender
+ordnet der Firmenadmin unter **Mehr → Mitarbeiter → Kalender** zu; derselbe
+Bereich erscheint beim Bearbeiten eines Mitarbeiters. Beide verwenden das
+verbundene Firmenkonto und prüfen dessen Schreibzugriff vor dem Speichern.
+Der Fahrzeugkalender wird davon unabhängig unter Fahrzeuge eingerichtet.

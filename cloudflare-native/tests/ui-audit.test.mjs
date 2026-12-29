@@ -237,10 +237,40 @@ test('vehicle navigation, simple booking fields, calendar filter and a reservati
    const id=u.pathname.match(/\/events\/(.+)$/)?.[1];return id?(events.has(id)?Response.json(events.get(id)):Response.json({},{status:404})):Response.json({items:[...events.values()]});
   };
   assert.ok(x.w.document.querySelector('.ft-mobile-sheet [data-tab="vehicles"]'),JSON.stringify(x.w.eval('({nav:nav(),modules:ST.h.modules,buttons:[...document.querySelectorAll(".ft-mobile-sheet [data-tab]")].map(b=>b.dataset.tab)})')));await x.view('vehicles');
-  let form=x.w.document.querySelector('#vehicleReserveForm');assert.ok(form);assert.equal(form.elements.bookerName.readOnly,true);assert.ok(form.elements.day&&form.elements.from&&form.elements.to);assert.ok(!form.elements.purpose);
-  form.elements.day.value='2030-01-15';form.elements.from.value='08:00';form.elements.to.value='10:00';await x.click('[data-act="vehicleCheck"]');assert.match(x.w.document.getElementById('vehicleCheckResult').textContent,/frei/);
+  let form=x.w.document.querySelector('#vehicleReserveForm');assert.ok(form);assert.equal(form.elements.bookerName.readOnly,true);assert.ok(form.elements.day&&form.elements.from&&form.elements.to&&form.elements.endDay.required);assert.equal(form.querySelectorAll('fieldset').length,2);assert.ok(![...form.querySelectorAll('details')].some(d=>d.querySelector('summary')?.textContent==='Mehrere Tage'));assert.ok(!form.elements.purpose);
+  form.elements.day.value='2030-01-15';form.elements.endDay.value='2030-01-17';form.elements.from.value='08:00';form.elements.to.value='10:00';await x.click('[data-act="vehicleCheck"]');assert.match(x.w.document.getElementById('vehicleCheckResult').textContent,/frei/);
   form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();
   assert.equal(events.size,1);assert.equal(x.env.DB.sqlite.prepare('SELECT status FROM vehicle_bookings').get().status,'CONFIRMED');assert.equal(x.w.eval('ST.month'),'2030-01');
   assert.match(x.w.document.querySelector('.vehicle-agenda').textContent,/Skoda · Test u1/);assert.deepEqual(x.errors,[]);
  }finally{globalThis.fetch=saved;x.close();}
+});
+
+test('admin edits the login email in staff basic fields; own account change confirms the current password',async()=>{
+ const x=await ui('a');try{
+  await x.view('staff');await x.click('[data-act="editStaff"][data-id="u1"]');
+  const form=x.w.document.querySelector('#staffForm');assert.ok(form.querySelector('.ui-basic-fields input[name="email"]'));form.elements.namedItem('email').value='changed-ui@example.test';
+  await x.click('#staffForm [data-ft-staff-save="1"]');assert.equal(record(x.env,'Users','u1').email,'changed-ui@example.test');
+  await x.view('profile');const own=x.w.document.querySelector('#accountEmailForm');assert.ok(own);own.closest('details').open=true;own.elements.email.value='admin-new@example.test';own.elements.currentPassword.value='long-test-password';
+  own.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();assert.equal(record(x.env,'Users','a1').email,'admin-new@example.test');assert.equal(x.w.eval('me().email'),'admin-new@example.test');assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});
+test('main standby calendar and employee calendar IDs are visible at their own locations and save via the firm connection',async()=>{
+ const x=await ui('a'),saved=globalThis.fetch;try{
+  const {sealCalendar}=await import('../dist/calendar-oauth.mjs');Object.assign(x.env,{CALENDAR_ENABLED:'true',FT_PEPPER:'synthetic-calendar-management-pepper-over-32-characters',GOOGLE_DRIVE_CLIENT_ID:'ui-calendar-management-client',GOOGLE_DRIVE_CLIENT_SECRET:'synthetic'});
+  x.env.DB.sqlite.prepare('INSERT INTO integrations VALUES(?,?,?,?)').run('calendar:c1',await sealCalendar(x.env,'calendar:c1',{refreshToken:'synthetic-management'}),JSON.stringify({clientId:'ui-calendar-management-client',email:'firm@example.test'}),new Date().toISOString());
+  globalThis.fetch=async(url)=>{const u=new URL(url),json=x=>new Response(JSON.stringify(x));if(u.hostname==='oauth2.googleapis.com')return json({access_token:'synthetic-management',expires_in:3600});if(u.pathname.endsWith('/calendarList'))return json({items:[{id:'choice@example.test',summary:'Auswahlkalender',accessRole:'owner'}]});if(u.pathname.includes('/calendarList/'))return json({id:decodeURIComponent(u.pathname.split('/').at(-1)),summary:'Geprüfter Kalender',accessRole:'owner'});throw Error('Unexpected request '+url);};
+  await x.view('settings');let form=x.w.document.querySelector('#uiCalendarFormCompany');assert.ok(form);assert.equal(form.elements.userId.type,'hidden');assert.match(form.closest('section').textContent,/Bereitschaft – Hauptkalender/);form.elements.calendarId.value='standby-main@example.test';
+  form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();assert.equal(record(x.env,'Companies','c1').calendarId,'standby-main@example.test');
+  await x.view('staff');await x.click('[data-act="calendarStaffPick"][data-id="u1"]');form=x.w.document.querySelector('#uiCalendarFormStaff');assert.ok(form);assert.equal(form.parentElement.closest('#staffForm'),null);assert.equal(form.elements.userId.value,'u1');form.elements.calendarChoice.value='choice@example.test';form.elements.calendarChoice.dispatchEvent(new x.w.Event('change',{bubbles:true}));assert.equal(form.elements.calendarId.value,'choice@example.test');
+  form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();const pref=x.env.DB.sqlite.prepare("SELECT data FROM records WHERE table_name='EmployeePreferences' AND user_id='u1'").get();assert.equal(JSON.parse(pref.data).calendarId,'choice@example.test');assert.equal(JSON.parse(pref.data).calendarConnectionKey,'calendar:c1');assert.equal(record(x.env,'Companies','c1').calendarId,'standby-main@example.test');
+  form=x.w.document.querySelector('#uiCalendarFormStaff');assert.equal(form.elements.calendarId.value,'choice@example.test');assert.deepEqual(x.errors,[]);
+ }finally{globalThis.fetch=saved;x.close();}
+});
+test('vehicle UI omits blocked vehicles and staff configuration hints; admins can release a vehicle',async()=>{
+ const data={configured:true,connected:true,enabled:true,calendarError:'',vehicles:[{id:'a',name:'Skoda',aliases:[],blocked:true,blockReason:'Werkstatt'},{id:'b',name:'Cupra',aliases:[]}],events:[{id:'unknown',title:'Bestehender Termin',vehicleIds:[],start:'2030-01-15T10:00:00Z',end:'2030-01-15T11:00:00Z',booking:null}],pending:[],users:[{id:'u1',name:'Test u1'}],now:'2030-01-01T10:00:00Z',revision:1,canEdit:false};
+ const x=await ui();try{
+  const body=x.w.eval('ftVehicleBody('+JSON.stringify(data)+')'),holder=x.w.document.createElement('div');holder.innerHTML=body;
+  assert.equal(holder.querySelector('[name="vehicleId"] option[value="a"]'),null);assert.ok(holder.querySelector('[name="vehicleId"] option[value="b"]'));assert.match(holder.querySelector('.vehicle-cards').textContent,/Gesperrt.*Werkstatt/);assert.equal(holder.querySelector('[data-act="vehicleBlock"]'),null);assert.doesNotMatch(body,/Termine ohne Fahrzeugzuordnung sperren/);assert.equal(holder.querySelector('#vehicleSetupForm'),null);
+  holder.innerHTML=x.w.eval('ftVehicleBody('+JSON.stringify({...data,canEdit:true})+')');assert.equal(holder.querySelector('[data-act="vehicleBlock"][data-id="a"]').textContent,'Freigeben');assert.equal(holder.querySelector('[data-act="vehicleBlock"][data-id="a"]').dataset.blocked,'false');assert.ok(holder.querySelector('#vehicleSetupForm'));assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
 });
