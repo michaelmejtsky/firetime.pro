@@ -14,6 +14,8 @@ try{
  const request=async input=>{const response=await mf.dispatchFetch('https://preview.test/api',{method:'POST',headers:{'Content-Type':'application/json','X-FireTime-Staging-Key':env.STAGING_ACCESS_KEY,'X-Request-Id':crypto.randomUUID()},body:JSON.stringify(input)});const data=await response.json();assert.equal(response.status,200,JSON.stringify(data));return data;};
  const login=await request({type:'login',email:'u1@example.test',password:'long-test-password',remember:true});assert.match(login.data.token,/^[a-f0-9]{64}$/);
  const home=await request({type:'api',token:login.data.token,action:'home',data:{month:'2026-11',view:'shell',reportsMode:'none'}});assert.equal(home.data.me.id,'u1');
+ await db.exec(fs.readFileSync(new URL('../migrations/0002_drive.sql',import.meta.url),'utf8').replace(/--[^\n]*/g,'').replace(/\n/g,' '));
+ const vehicles=await request({type:'api',token:login.data.token,action:'vehicleState',data:{month:'2026-11'}});assert.equal(vehicles.data.configured,false);assert.equal(vehicles.data.connected,false);assert.ok(Array.isArray(vehicles.data.events));
  await request({type:'api',token:login.data.token,action:'activitySave',data:{start:'2026-11-02T08:00',end:'2026-11-02T09:00',type:'OBJECT',breakMinutes:0}});
  const pdf=Buffer.from('%PDF-1.4\n'+'synthetic '.repeat(20)).toString('base64');
  const saved=await request({type:'api',token:login.data.token,action:'pdfStore',data:{month:'2026-11',requestId:'workerd-smoke-pdf-request',base64:pdf}});

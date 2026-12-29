@@ -3,6 +3,7 @@ import {productionSettings,productionStatus} from './production.mjs';
 import {startGmailConnect,finishGmailConnect} from './gmail.mjs';
 import {invitationStatus,readMailDelivery} from './mail-delivery.mjs';
 import {calendarAccountStatus,startCalendarConnect,finishCalendarConnect,calendarList,verifyCalendarSelection} from './calendar-oauth.mjs';
+import {vehicleApi,VEHICLE_ACTIONS} from './vehicles.mjs';
 import {hasFileStorage,driveStatus,startDriveConnect,finishDriveConnect,testDriveConnection} from './drive.mjs';
 import {initializeFresh,firstStartPage} from './first-start.mjs';
 import {createCore} from './core.mjs';
@@ -12,6 +13,7 @@ import {prepareCalendars,drainOutbox} from './effects.mjs';
 import contract from './contract.json' with {type:'json'};
 const TYPES=new Set(['login','activate','resetRequest','resetConfirm','logout','password','brand','api','pushInfo']);
 const READS=new Set(['qualificationsGet','invitationStatus','productionStatus','calendarAccountStatus','calendarList','calendarSelectionTest','storageStatus','driveStorageTest','home','adminOverview','profileGet','licenseGet','activityTypesGet','timerStatus','commList','commPulse','commPhoto','pushStatus','planWorkflow','shiftPeriodSummary','leaveAccount','leavePolicyGet','absenceHistory','absencePdfArchive','absencePdfChunk','report','pdfJobStatus','pdfArchive','pdfChunk','pdfBatchArchive','pdfBatchChunk','rulesGet','calendarTest','audit','reportSubmissions','yearOverview','availabilityOverview','pdfVector','summaryPdf']);
+READS.add('vehicleState');READS.add('vehicleCheck');
 function allowedOrigin(request,env){const origin=request.headers.get('Origin')||'';const self=new URL(request.url).origin;const allowed=new Set([self,...String(env.PUBLIC_ORIGINS||'').split(',').map(x=>x.trim()).filter(x=>/^https:\/\//.test(x))]);return allowed.has(origin)?origin:origin?'':self;}
 function headers(origin){return {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Request-Id, X-FireTime-Staging-Key','Vary':'Origin'};}
 function json(value,status=200,origin=''){return new Response(JSON.stringify(value),{status,headers:headers(origin)});}
@@ -29,6 +31,10 @@ export async function execute(env,input,requestId='',requestOrigin=''){
  const requestHash=digest(JSON.stringify(input));
  for(let attempt=0;attempt<3;attempt++){
   const snapshot=await loadSnapshot(env,input);
+  if(input.type==='api'&&VEHICLE_ACTIONS.has(input.action)){
+   const core=createCore(new Runtime(snapshot)),actor=core.ft_auth_(input.token),company=core.ft_company_(actor,input.data?.companyId||actor.companyId);core.ft_need_(actor,company,'CALENDAR');
+   return {ok:true,data:await vehicleApi(env,snapshot,input.action,input.data||{})};
+  }
   if(input.type==='api'&&logicalWrite&&requestId){const saved=await readReceipt(env,requestId,snapshot.user.id,requestHash);if(saved)return saved;}
   const calendars=await prepareCalendars(env,snapshot,input);
   const runtime=new Runtime({...snapshot,calendars}),core=createCore(runtime);

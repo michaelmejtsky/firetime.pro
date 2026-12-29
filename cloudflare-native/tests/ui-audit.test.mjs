@@ -224,3 +224,23 @@ test('admin saves a custom qualification and fire-pass date, filters task recipi
   x.w.eval("ST.token='1'.repeat(64);ST.h=null;ST.tab='profile';");await x.view('profile');assert.match(x.w.document.querySelector('#uiQualifications').textContent,/Liftwart/);assert.ok(!x.w.document.querySelector('#uiQualificationsForm'));assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
+
+test('vehicle navigation, simple booking fields, calendar filter and a reservation reach the backend',async()=>{
+ const x=await ui(),saved=globalThis.fetch;try{
+  const {sealCalendar}=await import('../dist/calendar-oauth.mjs');Object.assign(x.env,{CALENDAR_ENABLED:'true',FT_PEPPER:'synthetic-ui-vehicle-pepper-over-32-characters',GOOGLE_DRIVE_CLIENT_ID:'ui-vehicle-client',GOOGLE_DRIVE_CLIENT_SECRET:'synthetic'});
+  x.env.DB.sqlite.prepare('INSERT INTO integrations VALUES(?,?,?,?)').run('calendar:c1',await sealCalendar(x.env,'calendar:c1',{refreshToken:'synthetic-ui'}),JSON.stringify({clientId:'ui-vehicle-client'}),new Date().toISOString());
+  x.env.DB.sqlite.prepare('INSERT INTO vehicle_settings VALUES(?,?,?,1,?,?)').run('c1','cars@example.test',JSON.stringify([{id:'skoda',name:'Skoda',aliases:[]}]),'a1',new Date().toISOString());
+  const events=new Map();globalThis.fetch=async(url,o={})=>{
+   const u=new URL(url);if(u.hostname==='oauth2.googleapis.com')return Response.json({access_token:'synthetic',expires_in:3600});
+   if(u.pathname.includes('/calendarList/'))return Response.json({id:'cars@example.test',accessRole:'owner'});
+   if(o.method==='POST'){const e=JSON.parse(o.body);e.etag='"v1"';events.set(e.id,e);return Response.json(e);}
+   const id=u.pathname.match(/\/events\/(.+)$/)?.[1];return id?(events.has(id)?Response.json(events.get(id)):Response.json({},{status:404})):Response.json({items:[...events.values()]});
+  };
+  assert.ok(x.w.document.querySelector('.ft-mobile-sheet [data-tab="vehicles"]'),JSON.stringify(x.w.eval('({nav:nav(),modules:ST.h.modules,buttons:[...document.querySelectorAll(".ft-mobile-sheet [data-tab]")].map(b=>b.dataset.tab)})')));await x.view('vehicles');
+  let form=x.w.document.querySelector('#vehicleReserveForm');assert.ok(form);assert.equal(form.elements.bookerName.readOnly,true);assert.ok(form.elements.day&&form.elements.from&&form.elements.to);assert.ok(!form.elements.purpose);
+  form.elements.day.value='2030-01-15';form.elements.from.value='08:00';form.elements.to.value='10:00';await x.click('[data-act="vehicleCheck"]');assert.match(x.w.document.getElementById('vehicleCheckResult').textContent,/frei/);
+  form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();
+  assert.equal(events.size,1);assert.equal(x.env.DB.sqlite.prepare('SELECT status FROM vehicle_bookings').get().status,'CONFIRMED');assert.equal(x.w.eval('ST.month'),'2030-01');
+  assert.match(x.w.document.querySelector('.vehicle-agenda').textContent,/Skoda · Test u1/);assert.deepEqual(x.errors,[]);
+ }finally{globalThis.fetch=saved;x.close();}
+});

@@ -47,6 +47,12 @@
     "CalendarMirrors"
   ],
   "actions": [
+    "vehicleState",
+    "vehicleCheck",
+    "vehicleSetup",
+    "vehicleReserve",
+    "vehicleCancel",
+    "vehicleResolve",
     "qualificationsGet",
     "qualificationsSave",
     "qualificationTypeSave",
