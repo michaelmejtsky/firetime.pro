@@ -55,11 +55,83 @@
           "text": "Die App und die Webseite verwenden denselben Zugang. Zum Installieren kannst du auch den Installationsbutton von FireTime öffnen; dort stehen die Schritte für dein Gerät."
         },
         {
+          "type": "p",
+          "text": "Richte anschließend die Push-Mitteilungen ein. Die einzelnen Schritte stehen auf der nächsten Seite."
+        },
+        {
           "type": "box",
           "title": "Der Einladungslink fehlt oder ist abgelaufen?",
           "text": "Prüfe auch den Spamordner. Wenn die E-Mail fehlt oder der Link nicht mehr gilt, lass dir vom Firmenadmin eine neue Einladung schicken. Hast du dein Passwort vergessen, nutze „Passwort vergessen?“ auf der Anmeldeseite."
         }
-      ]
+      ],
+      "shortTitle": "Anmelden & App einrichten"
+    },
+    {
+      "id": "push",
+      "title": "Push-Mitteilungen aktivieren",
+      "path": "Mehr → Mein Konto → Benachrichtigungen",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Aktiviere Push einmal auf jedem Gerät, auf dem du FireTime-Mitteilungen erhalten möchtest. Das Anmelden allein schaltet die Mitteilungen noch nicht ein."
+        },
+        {
+          "type": "h",
+          "text": "Am iPhone / iPad vorbereiten"
+        },
+        {
+          "type": "p",
+          "text": "Öffne FireTime in <b>Safari</b>. Tippe auf <b>Teilen → Zum Home-Bildschirm → Hinzufügen</b>. Öffne FireTime danach über das neue Symbol am Home-Bildschirm. Die Aktivierung erfolgt in dieser installierten App."
+        },
+        {
+          "type": "p",
+          "text": "<b>Android oder PC:</b> Öffne FireTime in Chrome oder Edge und melde dich an. Am Android-Handy kannst du auch die installierte FireTime-App verwenden."
+        },
+        {
+          "type": "h",
+          "text": "In FireTime einschalten"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Mehr → Mein Konto</b> und klappe <b>Benachrichtigungen</b> auf.",
+            "Tippe auf <b>Status prüfen</b>. Warte, bis die Statusanzeige geladen ist.",
+            "Tippe auf <b>Push aktivieren</b>. Bestätige die Berechtigungsabfrage des Geräts bzw. Browsers mit <b>Erlauben</b> oder <b>Zulassen</b>.",
+            "Kontrolliere: <b>Hintergrund-Push: Push aktiv</b>, <b>Geräteberechtigung: Erlaubt</b> und <b>Dieses Gerät: Registriert</b>.",
+            "Tippe auf <b>Testbenachrichtigung senden</b>. Prüfe, ob die Mitteilung auf deinem Gerät erscheint."
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Anzeige / Problem",
+            "So gehst du weiter"
+          ],
+          "rows": [
+            [
+              "Blockiert",
+              "Erlaube die Mitteilungen für FireTime in den Geräte- bzw. Browsereinstellungen. Öffne FireTime danach erneut und prüfe den Status."
+            ],
+            [
+              "Nicht verfügbar / Aktivierungsbutton fehlt",
+              "Am iPhone die App vom Home-Bildschirm starten. Auf anderen Geräten einen Browser mit Push-Unterstützung verwenden."
+            ],
+            [
+              "Nicht eingerichtet / Prüfung fehlgeschlagen",
+              "Den Firmenadmin mit der angezeigten Meldung verständigen."
+            ],
+            [
+              "Push aktiv, aber keine Testnachricht",
+              "Mitteilungseinstellungen und Fokus / Nicht stören prüfen. Bleibt die Nachricht aus, den Firmenadmin informieren."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "„Zum Versand vorgemerkt“ bestätigt noch keinen Empfang. Kontrolliere, ob die Testnachricht tatsächlich auf deinem Gerät angekommen ist."
+        }
+      ],
+      "shortTitle": "Push-Mitteilungen aktivieren"
     },
     {
       "id": "menues",
@@ -119,7 +191,8 @@
           "title": "Ein Menüpunkt fehlt?",
           "text": "Es werden nur die Funktionen angezeigt, die deine Firma freigeschaltet hat. Wenn du eine benötigte Funktion nicht siehst, wende dich an den Firmenadmin."
         }
-      ]
+      ],
+      "shortTitle": "Menüs & Monatsauswahl"
     },
     {
       "id": "stempeluhr",
@@ -157,7 +230,8 @@
           "title": "Die Uhr wurde nicht gestartet oder vergessen?",
           "text": "Trage die Arbeitszeit mit dem tatsächlichen Beginn und Ende nach. Starte keine zweite Buchung über denselben Zeitraum. Einen bereits gespeicherten Eintrag kannst du über „Bearbeiten“ korrigieren, solange der Monat noch offen ist."
         }
-      ]
+      ],
+      "shortTitle": "Stempeluhr"
     },
     {
       "id": "nachtragen",
@@ -195,10 +269,11 @@
         },
         {
           "type": "box",
-          "title": "Bei BSB3100",
-          "text": "Eine Objektkontrolle während der Bereitschaft läuft parallel zur Bereitschaft. Ein Bereitschaftseinsatz unterbricht sie und wird als aktive Arbeitszeit erfasst. Verwende deshalb die passende Tätigkeit und nicht für jede Arbeit „Bereitschaftseinsatz“."
+          "title": "Bereitschaft und Objektkontrolle bei BSB3100",
+          "text": "Während einer Objektkontrolle bleibt die Bereitschaft bestehen. Erfasse die Kontrolle unter der Tätigkeit „Objektkontrolle / Begehung“; ihre Dauer zählt zusätzlich als aktive Arbeitszeit. Ein Bereitschaftseinsatz wird ab Abfahrt als „Bereitschaftseinsatz“ erfasst und für seine Dauer von der Bereitschaft abgezogen. Die Zeiten stehen im Bericht in getrennten Bereichen."
         }
-      ]
+      ],
+      "shortTitle": "Nachtragen & Pausen"
     },
     {
       "id": "verfuegbarkeit",
@@ -249,7 +324,8 @@
           "title": "Abgabetermin",
           "text": "Bei BSB3100 erfolgt die Meldung grundsätzlich bis zum 20. des Vormonats, sofern der Firmenadmin keine andere Frist vorgibt. Gib auch dann ab, wenn du an keinem Tag verfügbar bist: „Alle nicht verfügbar“ wählen und verbindlich abgeben. Eine Verfügbarkeitsmeldung ist noch keine Diensteinteilung."
         }
-      ]
+      ],
+      "shortTitle": "Verfügbarkeit"
     },
     {
       "id": "bereitschaft",
@@ -285,14 +361,36 @@
           "text": "Öffne <b>Bereitschaft tauschen oder übergeben</b>. Wähle deinen Dienstabschnitt, den Zeitraum und unter <b>Kollege übernimmt</b> die Person. Sende die Anfrage mit <b>Übernahme anfragen</b>. Die Übergabe gilt erst, wenn der Kollege unter <b>Offene Übernahmen</b> auf <b>Übernehmen</b> tippt. Solange die Zustimmung fehlt, ist die Übergabe nicht abgeschlossen."
         },
         {
+          "type": "table",
+          "headers": [
+            "24 Stunden Bereitschaft",
+            "Ergebnis im Bericht"
+          ],
+          "rows": [
+            [
+              "Darin 2 Stunden Objektkontrolle, ohne Pause",
+              "24 Stunden Bereitschaft und 2 Stunden aktive Arbeitszeit."
+            ],
+            [
+              "Darin 2 Stunden Bereitschaftseinsatz, ohne Pause",
+              "22 Stunden Bereitschaft und 2 Stunden aktive Arbeitszeit."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Für die Beispiele: Bestätige den Bereitschaftsdienst und speichere die aktive Arbeit unter „Zeit“. Bereitschaft und Arbeitszeit bleiben getrennte Stundenarten."
+        },
+        {
           "type": "h",
           "text": "Arbeitsdienstplan"
         },
         {
           "type": "p",
-          "text": "Unter <b>Mehr → Arbeitsdienstplan</b> siehst du veröffentlichte Arbeitsdienste. Diese Einteilung erzeugt noch keine geleisteten Arbeitsstunden. Die tatsächliche Arbeitszeit erfasst du mit der Stempeluhr oder durch Nachtragen."
+          "text": "Der <b>Arbeitsdienstplan</b> unter <b>Mehr</b> zeigt die vom Firmenadmin veröffentlichten Arbeitstermine, etwa „Objektkontrollen am Dienstag, 8 bis 12 Uhr“. Der <b>Bereitschaftsplan</b> teilt dagegen die Rufbereitschaft ein. Geplante Arbeitstermine erzeugen keine Arbeitsstunden; die tatsächliche Arbeit erfasst du unter <b>Zeit</b>. Wenn deine Firma keine solchen Termine plant, bleibt dieser Plan leer."
         }
-      ]
+      ],
+      "shortTitle": "Bereitschaft & Arbeitsdienstplan"
     },
     {
       "id": "aufgaben",
@@ -349,7 +447,8 @@
           "type": "p",
           "text": "Für das Erledigungsfoto werden JPG und PNG verwendet. Bei einer Rückfrage kannst du auch ein PDF anhängen. Die Dateigrenze beträgt 10 MB je Anhang. „Erledigt“ meldest du selbst; „Abgeschlossen“ setzt der Firmenadmin nach der Kontrolle."
         }
-      ]
+      ],
+      "shortTitle": "Aufgaben"
     },
     {
       "id": "urlaub",
@@ -411,7 +510,8 @@
           "title": "Dein Urlaubskonto",
           "text": "Oben siehst du Resturlaub und Jahresanspruch. Unter „Urlaubskonto & Auszüge“ findest du die Buchungen und die Historie. Stimmt der Stand nicht, lass ihn vom Firmenadmin prüfen. Bei flexibler Arbeitszeit können die Urlaubseinheiten erst bei der Freigabe bewertet werden."
         }
-      ]
+      ],
+      "shortTitle": "Urlaub"
     },
     {
       "id": "krank",
@@ -449,7 +549,8 @@
           "title": "Ein Wert ist noch nicht zugeordnet?",
           "text": "Ältere Urlaubsbestände oder eine noch offene Bewertung können in der Historie gesondert ausgewiesen werden. Ändere deswegen keine Arbeitszeiten als Ausgleich. Kläre die Zuordnung mit dem Firmenadmin."
         }
-      ]
+      ],
+      "shortTitle": "Krankenstand & Auszüge"
     },
     {
       "id": "berichte",
@@ -490,33 +591,14 @@
           "title": "Ein PDF ist keine Monatsabgabe",
           "text": "Herunterladen oder Archivieren reicht den Monat nicht ein. Maßgeblich ist der Stand des Monatsberichts. Nach der Abgabe muss „Eingereicht“ stehen."
         }
-      ]
+      ],
+      "shortTitle": "Monatsberichte"
     },
     {
       "id": "konto",
-      "title": "Konto, Push und persönlichen Kalender einrichten",
+      "title": "Persönlichen Kalender und Passwort verwalten",
       "path": "Mehr → Mein Konto",
       "blocks": [
-        {
-          "type": "h",
-          "text": "Benachrichtigungen"
-        },
-        {
-          "type": "steps",
-          "items": [
-            "Öffne <b>Benachrichtigungen</b> und tippe auf <b>Status prüfen</b>.",
-            "Tippe auf <b>Push aktivieren</b> und erlaube die Mitteilungen am Gerät.",
-            "Sende danach eine <b>Testbenachrichtigung</b> und prüfe den tatsächlichen Eingang. Am iPhone muss FireTime als Home-Bildschirm-App geöffnet sein."
-          ]
-        },
-        {
-          "type": "p",
-          "text": "„Blockiert“ bedeutet, dass die Geräteberechtigung fehlt. Erlaube die Mitteilungen in den Systemeinstellungen. Steht dort „Nicht eingerichtet“, informiere den Firmenadmin. Eine vorgemerkte Testnachricht bestätigt noch keinen Eingang."
-        },
-        {
-          "type": "h",
-          "text": "Mein Google-Kalender"
-        },
         {
           "type": "p",
           "text": "Öffne <b>Mein Google-Kalender</b> und wähle <b>Google Kalender verbinden</b>. Melde dich bei Google an und bestätige den Kalenderzugriff. Wähle anschließend einen vorhandenen Kalender und tippe auf <b>Kalender prüfen und speichern</b>. Alternativ kannst du die Kalender-ID eingeben. Ein neu erfundener Name oder ein normaler Kalender-Link ist keine Kalender-ID."
@@ -533,7 +615,8 @@
           "type": "p",
           "text": "Unter <b>Passwort ändern</b> gibst du das bisherige und das neue Passwort ein und speicherst. Bei einem vergessenen Passwort kannst du einen Rücksetzlink per E-Mail anfordern. <b>Abmelden</b> findest du unter „Mehr“ bzw. am Computer in der Seitenleiste."
         }
-      ]
+      ],
+      "shortTitle": "Kalender & Passwort"
     },
     {
       "id": "ausbildungen",
@@ -606,7 +689,8 @@
           "type": "p",
           "text": "Bei einer Fehlermeldung schicke dem Firmenadmin den betroffenen Monat, den Menüpunkt und einen Screenshot der Meldung. So lässt sich der Eintrag gezielt prüfen."
         }
-      ]
+      ],
+      "shortTitle": "Ausbildungen & Fehler klären"
     }
   ]
 }

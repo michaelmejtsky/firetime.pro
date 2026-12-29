@@ -67,16 +67,18 @@ class Cover(Flowable):
   c.setFont('Inter-Bold',30);c.drawString(0,613,'Bedienungsanleitung');c.drawString(0,572,'für Mitarbeiter')
   c.setFillColor(MUTED);c.setFont('Inter',10.5);c.drawString(0,541,'Stand '+DATA['date']);c.setStrokeColor(ORANGE);c.setLineWidth(3);c.line(0,518,52,518)
   c.setFillColor(NAVY);c.setFont('Inter-Semi',12);c.drawString(0,480,'Inhalt')
-  short=['Anmelden & App einrichten','Menüs & Monatsauswahl','Stempeluhr','Nachtragen & Pausen','Verfügbarkeit','Bereitschaft & Arbeitsdienste','Aufgaben','Urlaub','Krankenstand & Auszüge','Monatsberichte','Konto, Push & Kalender','Ausbildungen & Fehler klären']
-  col=(CONTENT-30)/2
-  for i,(chapter,label) in enumerate(zip(DATA['chapters'],short)):
-   x=0 if i<6 else col+30;y=447-(i%6)*41
+  per_column=(len(DATA['chapters'])+1)//2;col=(CONTENT-30)/2
+  for i,chapter in enumerate(DATA['chapters']):
+   label=chapter.get('shortTitle',chapter['title'])
+   x=0 if i<per_column else col+30;y=447-(i%per_column)*35
    c.setFillColor(BLUE);c.setFont('Inter-Semi',10);c.drawString(x,y,f'{i+2:02d}')
    para=P(label,'toc');_,h=para.wrap(col-32,40);para.drawOn(c,x+30,y+9-h)
    c.linkRect('',chapter['id'],(x,y-12,x+col,y+17),relative=1,thickness=0)
   c.setStrokeColor(LINE);c.setLineWidth(.7);c.line(0,184,CONTENT,184)
   para=P('Die Anleitung beschreibt die Mitarbeiteransicht. Am Computer stehen die Menüs links, am Handy unten und unter „Mehr“.','cover');_,h=para.wrap(CONTENT-120,80);para.drawOn(c,0,149-h)
-  link=P('<link href="'+escape(DATA['url'])+'" color="#2868c8"><b>FireTime öffnen</b></link>','body');_,h=link.wrap(CONTENT-120,30);link.drawOn(c,0,70)
+  link=P('<link href="'+escape(DATA['url'])+'" color="#2868c8"><b>FireTime öffnen</b></link>','body');_,h=link.wrap(CONTENT-120,30);link.drawOn(c,0,77)
+  c.setFont('Inter',9.5);c.setFillColor(BLUE);c.drawString(0,51,DATA['url'])
+  c.linkURL(DATA['url'],(0,47,pdfmetrics.stringWidth(DATA['url'],'Inter',9.5),64),relative=1,thickness=0)
   qr=QrCodeWidget(DATA['url']);bounds=qr.getBounds();size=88;drawing=Drawing(size,size,transform=[size/(bounds[2]-bounds[0]),0,0,size/(bounds[3]-bounds[1]),0,0]);drawing.add(qr);renderPDF.draw(drawing,c,CONTENT-94,73)
   c.setFont('Inter',8);c.setFillColor(MUTED);c.drawRightString(CONTENT,59,'Webseite öffnen')
   c.setFont('Inter',8.5);c.drawString(0,15,'Die vollständige Anleitung ist auch direkt in der App unter „Anleitung“ verlinkt.')
@@ -121,6 +123,7 @@ doc=SimpleDocTemplate(str(OUT),pagesize=A4,leftMargin=MARGIN,rightMargin=MARGIN,
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 reader=PdfReader(OUT);assert len(reader.pages)==len(DATA['chapters'])+1,(len(reader.pages),measure)
 text='\n'.join(p.extract_text() for p in reader.pages)
-for word in ['Verbindlich abgeben','Erledigt melden','19 Uhr','Brandschutzpass','Zwischenspeichern','Monat einreichen']:assert word in text,word
+for word in ['Verbindlich abgeben','Erledigt melden','19 Uhr','Brandschutzpass','Zwischenspeichern','Monat einreichen','Push aktivieren','Testbenachrichtigung senden']:assert word in text,word
+assert DATA['url'] in reader.pages[0].extract_text()
 assert '\ufffd' not in text
 print(json.dumps({'file':str(OUT),'pages':len(reader.pages),'bytes':OUT.stat().st_size,'chapter_heights':measure},ensure_ascii=False))
