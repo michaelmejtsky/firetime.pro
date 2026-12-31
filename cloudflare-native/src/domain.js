@@ -192,16 +192,16 @@ function ft_taskUpdate_(actor,p){
  t.updatedAt=ft_commNextUpdateTime_(t);ft_absenceSave_('CommThreads',FT_COMM_THREAD_COLS_,t);ft_audit_(actor,'TASK_UPDATE','CommThreads',t.id,before,ft_publicRow_(t));return {thread:ft_commPublic_(t)};
 }
 function ft_personalCalendarSync_(actor,company){
- if(runtime.env.CALENDAR_ENABLED!=='true'||!ft_enabled_(company,'CALENDAR')||!ft_bool_(company.calendarOn))return {queued:0};
- const cols=runtime.schema.CalendarMirrors,all=ft_absenceRows_('CalendarMirrors',cols,false).filter(r=>r.companyId===company.id),desired=new Map();
+ if(runtime.env.CALENDAR_ENABLED!=='true'||!ft_enabled_(company,'CALENDAR'))return {queued:0};
+ const cols=runtime.schema.CalendarMirrors,all=ft_absenceRows_('CalendarMirrors',cols,false).filter(r=>r.companyId===company.id&&(ft_bool_(company.calendarOn)||r.sourceType==='TASK')),desired=new Map();
  const users=ft_get_('Users').filter(u=>u.companyId===company.id&&u.status==='ACTIVE'&&u.role==='STAFF');
  const add=(u,type,id,data)=>{
   const calendarId=String(ft_employeePref_(u)?.calendarId||'');if(!calendarId)return;
-  if(calendarId===company.calendarId&&type!=='TASK')return; // The main event already is in this calendar.
+  if(calendarId===company.calendarId)return; // Keep task deadlines out of the main standby calendar.
   const key='mirror_'+ft_sha_(company.id+'|'+u.id+'|'+type+'|'+id),eventId=ft_sha_(key+'|'+calendarId+'|'+ft_uuid_()),hash=ft_sha_(JSON.stringify(data));desired.set(key,{id:key,companyId:company.id,userId:u.id,sourceType:type,sourceId:id,calendarId,eventId,connectionKey:ft_employeePref_(u)?.calendarConnectionKey||'calendar:'+company.id,sourceHash:hash,status:'QUEUED',updatedAt:ft_now_(),data});
  };
  const shifts=ft_get_('Shifts').filter(s=>s.companyId===company.id&&s.status==='PUBLISHED');
- for(const shift of shifts){const parts=ft_segmentRows_(shift);for(const s of parts.length?parts:[shift]){
+ for(const shift of ft_bool_(company.calendarOn)?shifts:[]){const parts=ft_segmentRows_(shift);for(const s of parts.length?parts:[shift]){
    const u=users.find(x=>x.id===s.userId),mainId=parts.length?s.calendarEventId:shift.eventId;if(!u||!mainId)continue;
    add(u,parts.length?'SEGMENT':'SHIFT',s.id,{summary:'Bereitschaft – '+u.name,start:{dateTime:new Date(s.start).toISOString(),timeZone:FT_TZ},end:{dateTime:new Date(s.end).toISOString(),timeZone:FT_TZ},description:'Bereitschaft laut FireTime Pro. '+ft_clientUrl_(company),reminders:{useDefault:false,overrides:[{method:'popup',minutes:1440}]}});
   }}

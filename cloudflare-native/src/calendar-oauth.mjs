@@ -18,7 +18,18 @@ function target(snapshot,p={}){
  return {actor,cid,uid:personal?actor.id:'',key:keyFor(cid,personal?actor.id:'')};
 }
 async function rowFor(env,key){return sql(env.DB,'SELECT * FROM integrations WHERE key=?',key).first();}
-export async function calendarAccountStatus(env,snapshot,p,origin){const t=target(snapshot,p),row=await rowFor(env,t.key),pub=row?JSON.parse(row.public_json):{};return {configured:Boolean(calendarClient(env).id&&calendarClient(env).secret),connected:Boolean(row),email:pub.email||'',callbackUrl:new URL('/calendar-callback',origin).href,kind:t.uid?'personal':'company',enabled:env.CALENDAR_ENABLED==='true'};}
+async function taskDeliveryStatus(env,snapshot,t,p){
+ const uid=String(p.userId||t.uid||'');if(!uid)return null;
+ if(t.uid&&uid!==t.actor.id)throw fail('Nur der eigene Kalender kann geprüft werden.',403);
+ const user=snapshot.records.find(r=>r.table_name==='Users'&&r.record_id===uid&&JSON.parse(r.data).companyId===t.cid);if(!user)throw fail('Mitarbeiter gehört nicht zur Firma.',403);
+ const preference=snapshot.records.filter(r=>r.table_name==='EmployeePreferences').map(r=>JSON.parse(r.data)).find(r=>r.userId===uid&&r.companyId===t.cid),calendarId=String(preference?.calendarId||''),company=JSON.parse(snapshot.records.find(r=>r.table_name==='Companies'&&r.record_id===t.cid).data);
+ const tasks=snapshot.records.filter(r=>r.table_name==='CommThreads').map(r=>JSON.parse(r.data)).filter(r=>r.companyId===t.cid&&r.recipientId===uid&&r.kind==='TASK'&&r.dueDate&&r.status!=='CLOSED');
+ const mirrors=snapshot.records.filter(r=>r.table_name==='CalendarMirrors').map(r=>JSON.parse(r.data)).filter(r=>r.companyId===t.cid&&r.userId===uid&&r.sourceType==='TASK'&&r.calendarId===calendarId&&tasks.some(t=>t.id===r.sourceId));
+ const jobs=calendarId?(await sql(env.DB,"SELECT status,error FROM outbox WHERE kind='calendar' AND json_extract(payload,'$.companyId')=? AND json_extract(payload,'$.userId')=? AND json_extract(payload,'$.calendarId')=? AND json_extract(payload,'$.mirrorId') IN (SELECT record_id FROM records WHERE table_name='CalendarMirrors' AND company_id=? AND user_id=? AND json_extract(data,'$.sourceType')='TASK') AND status<>'SENT' ORDER BY rowid DESC LIMIT 100",t.cid,uid,calendarId,t.cid,uid).all()).results:[];
+ return {calendarId,sameAsMain:Boolean(calendarId&&calendarId===company.calendarId),tasks:tasks.length,sent:mirrors.filter(m=>m.status==='SENT').length,queued:jobs.filter(j=>['QUEUED','RUNNING','RETRY'].includes(j.status)).length,failed:jobs.filter(j=>j.status==='ERROR').length,lastError:jobs.find(j=>j.error)?.error||'',missing:tasks.filter(t=>!mirrors.some(m=>m.sourceId===t.id)).length};
+}
+export async function calendarAccountStatus(env,snapshot,p,origin){const t=target(snapshot,p),row=await rowFor(env,t.key),pub=row?JSON.parse(row.public_json):{};return {configured:Boolean(calendarClient(env).id&&calendarClient(env).secret),connected:Boolean(row),email:pub.email||'',callbackUrl:new URL('/calendar-callback',origin).href,kind:t.uid?'personal':'company',enabled:env.CALENDAR_ENABLED==='true',taskDelivery:await taskDeliveryStatus(env,snapshot,t,p)};}
+
 export async function startCalendarConnect(env,snapshot,p,sessionId,origin){
  const t=target(snapshot,p),client=calendarClient(env);if(!client.id||!client.secret)throw fail('Die zentrale Google-Kalenderverbindung muss vom Systemadmin eingerichtet werden.',503);
  const redirect=new URL('/calendar-callback',origin).href;if(!redirect.startsWith('https://'))throw fail('Google-Verbindung benötigt HTTPS.');
@@ -74,6 +85,8 @@ export async function verifyCalendarSelection(env,snapshot,p){
  const t=target(snapshot,{companyId:cid,kind:personal?'personal':'company'});
  if(userId&&!snapshot.records.some(x=>x.table_name==='Users'&&x.record_id===userId&&JSON.parse(x.data).companyId===cid))throw fail('Mitarbeiter gehört nicht zur Firma.',403);
  const id=String(p.calendarId||'').trim();if(!id)return {...p,companyId:cid,userId,calendarId:'',connectionKey:''};
+ if(userId&&snapshot.records.some(r=>r.table_name==='Companies'&&r.record_id===cid&&JSON.parse(r.data).calendarId===id))throw fail('Bitte einen persönlichen Kalender wählen. Aufgabenfristen dürfen nicht in den Firmen-Bereitschaftskalender.',400);
+ if(!userId&&snapshot.records.some(r=>r.table_name==='EmployeePreferences'&&JSON.parse(r.data).companyId===cid&&JSON.parse(r.data).calendarId===id))throw fail('Dieser Kalender ist bereits einem Mitarbeiter zugeordnet. Der Firmen-Hauptkalender muss getrennt bleiben.',400);
  const key=t.key;
  if(!own&&t.uid)throw fail('Kein Zugriff.',403);
  await writableCalendar(env,key,id);return {...p,companyId:cid,userId,calendarId:id,connectionKey:key};

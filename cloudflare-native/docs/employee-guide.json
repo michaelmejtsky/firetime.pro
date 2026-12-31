@@ -658,6 +658,10 @@
           "text": "Der Firmenadmin kann dir unter <b>Mitarbeiter → Kalender</b> einen persönlichen Kalender zuordnen. Frage zuerst nach, ob bereits ein Kalender für dich vorgesehen ist. Veröffentlichte Bereitschaften und Aufgaben mit Frist werden dorthin übertragen. Die Google-Verbindung allein veröffentlicht noch keinen Dienstplan."
         },
         {
+          "type": "p",
+          "text": "Fehlt ein Aufgabentermin, tippe unter „Mein Google-Kalender“ auf <b>Aufgaben-Kalender prüfen</b>. Dort siehst du, ob noch eine Kalenderauswahl fehlt, die Übertragung vorgemerkt ist oder Google einen Fehler gemeldet hat. Aufgabenfristen stehen als <b>ganztägige Termine am Fälligkeitstag</b> im ausgewählten Kalender."
+        },
+        {
           "type": "h",
           "text": "Passwort und Abmelden"
         },

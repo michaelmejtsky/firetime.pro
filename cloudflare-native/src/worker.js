@@ -72,9 +72,10 @@ export async function execute(env,input,requestId='',requestOrigin=''){
    throw err;
   }
   // Persist queued external effects truthfully; never label queue acceptance as delivery.
-  if(runtime.calendarChanges.size){
+  const calendarJobIds=[...runtime.jobs.values()].filter(j=>j.kind==='calendar').map(j=>j.id);
+  if(runtime.calendarChanges.size||calendarJobIds.length){
    for(const row of runtime.tables.get('PlanMonths').rows)if(row.shareStatus==='SENT'&&(runtime.original.get('PlanMonths'+'\0'+row.id)!==JSON.stringify(row)||(row.companyId===(input.data?.companyId||snapshot.user?.companyId)&&row.month===input.data?.month))){row.shareStatus='QUEUED';row.warnings='Kalenderübertragung vorgemerkt. Zustellstatus folgt im Hintergrund.';}
-   if(value&&typeof value==='object'&&!Array.isArray(value)){value.calendarQueued=true;value.calendarUpdated=false;value.warning='Kalenderübertragung vorgemerkt; noch nicht als zugestellt bestätigt.';}
+   if(value&&typeof value==='object'&&!Array.isArray(value)){value.calendarQueued=true;value.calendarUpdated=false;value.warning='Kalenderübertragung vorgemerkt; noch nicht als zugestellt bestätigt.';value.calendarJobIds=calendarJobIds.slice(0,8);}
   }
   if(input.type==='api'&&input.action==='userInvite'){
    const mail=[...runtime.jobs.values()].find(j=>j.kind==='mail');
@@ -163,7 +164,7 @@ export default {
     try{await drainOutbox(configured,{jobIds:[result.data.jobId]});}catch{console.warn('firetime-invitation-delivery-pending');}
     result.data={...result.data,...await readMailDelivery(env,result.data.jobId)};
    }
-   if(env.MIGRATION_MODE==='production'&&(env.AUTOMATION_ENABLED==='true'||env.CALENDAR_ENABLED==='true'))ctx.waitUntil(productionSettings(env).then(drainOutbox));
+   if(env.MIGRATION_MODE==='production'&&(env.AUTOMATION_ENABLED==='true'||env.CALENDAR_ENABLED==='true'))ctx.waitUntil(productionSettings(env).then(configured=>drainOutbox(configured,{jobIds:result.data?.calendarJobIds||[]})));
    return json(result,200,origin);
   }catch(err){
    const status=err instanceof Conflict?409:err.status||(/anmelden|Sitzung|Passwort ungültig|Zugang nicht aktiv/.test(err.message)?401:400);

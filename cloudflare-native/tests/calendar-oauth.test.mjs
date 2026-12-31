@@ -113,3 +113,36 @@ test('OAuth routes main standby events and personal task deadlines using their o
   jobs=env.DB.sqlite.prepare("SELECT payload FROM outbox WHERE kind='calendar'").all().map(x=>JSON.parse(x.payload));assert.ok(jobs.filter(x=>x.delete).every(x=>x.connectionKey==='calendar-user:c1:u1'));
  }finally{g.restore();}
 });
+
+test('today task deadlines reach a personal Google calendar without a configured company calendar and bypass unrelated queued jobs',async()=>{
+ const env=envFor(),g=google();try{
+  await connect(env,'1','personal');assert.equal(record(env,'Companies','c1').calendarOn,false);
+  await execute(env,call('1','calendarSave',{companyId:'c1',kind:'personal',userId:'u1',calendarId:'personal@example.test'}));
+  const created=await execute(env,call('a','tasksCreate',{companyId:'c1',recipientIds:['u1'],title:'Heute prüfen',body:'Frist heute',dueDate:'2026-12-31'}));
+  assert.equal(created.data.calendarQueued,true);assert.equal(created.data.calendarUpdated,false);assert.equal(created.data.calendarJobIds.length,1);
+  const job=env.DB.sqlite.prepare("SELECT * FROM outbox WHERE kind='calendar'").get(),payload=JSON.parse(job.payload);assert.equal(payload.calendarId,'personal@example.test');assert.equal(payload.connectionKey,'calendar-user:c1:u1');assert.equal(payload.data.start.date,'2026-12-31');assert.equal(payload.data.end.date,'2027-01-01');
+  for(let i=0;i<12;i++)env.DB.sqlite.prepare('INSERT INTO outbox(id,kind,payload,created_at) VALUES(?,?,?,?)').run('unrelated-'+i,'mail',JSON.stringify({message:{to:'never@example.test'}}),new Date().toISOString());
+  env.MIGRATION_MODE='production';env.CUTOVER_CONFIRMED='true';await drainOutbox(env,{jobIds:created.data.calendarJobIds});assert.equal(env.DB.sqlite.prepare('SELECT status FROM outbox WHERE id=?').get(job.id).status,'SENT');assert.equal(env.DB.sqlite.prepare("SELECT count(*) n FROM outbox WHERE kind='mail' AND status<>'QUEUED'").get().n,0);
+  const status=(await execute(env,call('1','calendarAccountStatus',{companyId:'c1',kind:'personal'}),'',origin)).data.taskDelivery;assert.equal(status.tasks,1);assert.equal(status.sent,1);assert.equal(status.failed,0);assert.equal(status.calendarId,'personal@example.test');
+  await assert.rejects(()=>execute(env,call('2','calendarAccountStatus',{companyId:'c1',kind:'personal',userId:'u1'}),'',origin),/eigene/);
+ }finally{g.restore();env.DB.sqlite.close();}
+});
+test('existing tasks are backfilled when the employee saves a personal calendar, without any main-calendar event',async()=>{
+ const env=envFor(),g=google();try{
+  await execute(env,call('a','tasksCreate',{companyId:'c1',recipientIds:['u1'],title:'Vorher erstellt',body:'Frist',dueDate:'2026-12-31'}));
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) n FROM outbox WHERE kind='calendar'").get().n,0);await connect(env,'1','personal');
+  let status=(await execute(env,call('1','calendarAccountStatus',{companyId:'c1',kind:'personal'}),'',origin)).data.taskDelivery;assert.equal(status.calendarId,'');assert.equal(status.missing,1);
+  await execute(env,call('1','calendarSave',{companyId:'c1',kind:'personal',userId:'u1',calendarId:'personal@example.test'}));
+  let jobs=env.DB.sqlite.prepare("SELECT * FROM outbox WHERE kind='calendar'").all();assert.equal(jobs.length,1);assert.equal(JSON.parse(jobs[0].payload).calendarId,'personal@example.test');
+  env.DB.sqlite.prepare("UPDATE outbox SET status='ERROR',error='Kalenderzustellung HTTP 403'").run();status=(await execute(env,call('a','calendarAccountStatus',{companyId:'c1',kind:'company',userId:'u1'}),'',origin)).data.taskDelivery;assert.equal(status.failed,1);assert.match(status.lastError,/403/);
+  await assert.rejects(()=>execute(env,call('a','calendarAccountStatus',{companyId:'c1',kind:'company',userId:'x1'}),'',origin),/gehört nicht/);
+ }finally{g.restore();env.DB.sqlite.close();}
+});
+test('main and personal calendars cannot be assigned the same target in either order',async()=>{
+ const env=envFor(),g=google();try{
+  await connect(env);await connect(env,'1','personal');await execute(env,call('a','calendarSave',{companyId:'c1',calendarId:'main@example.test'}));
+  await assert.rejects(()=>execute(env,call('1','calendarSave',{companyId:'c1',kind:'personal',userId:'u1',calendarId:'main@example.test'})),/Aufgabenfristen/);
+  await execute(env,call('1','calendarSave',{companyId:'c1',kind:'personal',userId:'u1',calendarId:'personal@example.test'}));
+  await assert.rejects(()=>execute(env,call('a','calendarSave',{companyId:'c1',calendarId:'personal@example.test'})),/getrennt/);
+ }finally{g.restore();env.DB.sqlite.close();}
+});

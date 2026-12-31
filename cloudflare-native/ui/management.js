@@ -5,12 +5,13 @@ function mgCalendarForm(kind,user,suffix,calendars){
  return '<form id="uiCalendarForm'+suffix+'" data-kind="'+kind+'"><input type="hidden" name="userId" value="'+E(uid)+'"><div class="cols">'+select('calendarChoice','Vorhandenen Kalender auswählen',[['','Kalender auswählen oder ID eingeben'],...calendars.map(c=>[c.id,c.name+(c.primary?' (Hauptkalender)':'')])],current)+input(user?'Persönliche Kalender-ID':'Hauptkalender-ID für Bereitschaftsdienste','calendarId',current,'text','maxlength="250" autocomplete="off"')+'</div><div class="actions"><button type="submit" class="btn primary">Kalender prüfen und speichern</button>'+uiButton('Zuordnung entfernen','calendarClear',kind)+'</div></form>';
 }
 function mgCalendarConnection(kind,user,suffix){
- const p={companyId:firm().id,kind};
+ const p={companyId:firm().id,kind,userId:user?.id||''};
  return uiRemote('calendarAccountStatus',p,status=>{
   if(!status.configured)return '<p class="ui-note">Die Kalenderverbindung wird vom FireTime-Systemadmin eingerichtet.</p>';
   let html=uiKpis([['Google-Konto',status.email||'Noch nicht verbunden'],['Verbindung',status.connected?'Verbunden':'Noch nicht verbunden']]);
   if(status.connected)html+=uiRemote('calendarList',p,r=>mgCalendarForm(kind,user,suffix,r.calendars),'mgCalendarList'+suffix);
   else html+=input(user?'Persönliche Kalender-ID':'Hauptkalender-ID für Bereitschaftsdienste','unconnectedCalendarId',user?.calendarId||(!user?firm().calendarId:'')||'','text','readonly');
+  if(user)html+='<div id="mgCalendarDelivery'+suffix+'" role="status">'+mgCalendarDelivery(status.taskDelivery)+'</div><button type="button" class="btn" data-act="calendarDeliveryStatus" data-kind="'+kind+'" data-user="'+E(user.id)+'" data-output="mgCalendarDelivery'+suffix+'">Aufgaben-Kalender prüfen</button>';
   html+='<div class="actions">'+uiButton(status.connected?'Google-Zugriff erneuern':'Google Kalender verbinden','calendarConnect',kind)+'</div>';
   if(me().role==='SYSADMIN'&&suffix==='Company')html+=uiFold('Zentrale Google-Einrichtung','<code class="management-address">'+E(status.callbackUrl)+'</code>');
   return html;
@@ -43,7 +44,19 @@ profile=function(){
  account?.insertAdjacentHTML('beforeend',uiFold('Anmelde-E-Mail ändern','<form id="accountEmailForm">'+input('Neue Anmelde-E-Mail','email',me().email,'email','required maxlength="200" autocomplete="email"')+input('Aktuelles Passwort','currentPassword','','password','required maxlength="200" autocomplete="current-password"')+'<button type="submit" class="btn primary">E-Mail speichern</button></form>'));
  return template.innerHTML;
 };
+function mgCalendarDelivery(s){
+ if(!s)return '';
+ if(!s.calendarId)return '<p>Google-Verbindung und Kalenderauswahl sind zwei Schritte: Bitte einen Kalender auswählen und „Kalender prüfen und speichern“ drücken.</p>';
+ if(s.sameAsMain)return '<p class="ui-note">Als persönlicher Kalender ist der Firmen-Bereitschaftskalender eingetragen. Bitte einen anderen Kalender auswählen.</p>';
+ if(s.failed||s.lastError)return '<p class="ui-note">Kalenderübertragung noch nicht bestätigt: '+E(s.lastError||'Zustellung fehlgeschlagen')+'. Bei abgelaufenem Google-Zugriff bitte die Verbindung erneuern.</p>';
+ if(s.queued||s.missing)return '<p>Aufgabenfristen: '+E(s.sent)+' von '+E(s.tasks)+' von Google bestätigt. Weitere Übertragungen sind vorgemerkt oder werden beim nächsten automatischen Abgleich erfasst.</p>';
+ return '<p>Aufgabenfristen: '+E(s.sent)+' von '+E(s.tasks)+' von Google bestätigt. Zielkalender: '+E(s.calendarId)+'</p>';
+}
 action=async function(button){
+ if(button.dataset.act==='calendarDeliveryStatus'){
+  button.disabled=true;try{const result=await api('calendarAccountStatus',{companyId:firm().id,kind:button.dataset.kind,userId:button.dataset.user});const output=document.getElementById(button.dataset.output);if(output)output.innerHTML=mgCalendarDelivery(result.taskDelivery);}catch(err){say(err.message,true);}finally{if(button.isConnected)button.disabled=false;}return;
+ }
+
  if(button.dataset.act==='calendarStaffPick'){
   ST.uiCalendarStaff=button.dataset.id;page();document.getElementById('staffCalendarPanel')?.scrollIntoView?.({behavior:'smooth',block:'start'});return;
  }

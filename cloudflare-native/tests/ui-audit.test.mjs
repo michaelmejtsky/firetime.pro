@@ -300,3 +300,12 @@ test('vehicle block dialog saves a timed period; cards switch on and off without
   now=begin;onBoundary();assert.match(content.querySelector('.vehicle-cards').textContent,/Gesperrt/);assert.equal(booking.elements.day.value,'2030-01-17');now=end;onBoundary();assert.match(content.querySelector('.vehicle-cards').textContent,/Jetzt frei/);assert.equal(booking.elements.day.value,'2030-01-17');assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
+
+test('personal calendar status explains a missing selection and exposes actual task delivery errors on demand',async()=>{
+ const x=await ui();try{
+  Object.assign(x.env,{GOOGLE_DRIVE_CLIENT_ID:'status-client',GOOGLE_DRIVE_CLIENT_SECRET:'synthetic'});await x.view('profile');
+  const panel=x.w.document.getElementById('mgCalendarDeliveryPersonal');assert.ok(panel);assert.match(panel.textContent,/Kalenderauswahl|Kalender auswählen/);assert.ok(x.w.document.querySelector('[data-act="calendarDeliveryStatus"]'));
+  x.w.api=async(action,p)=>{assert.equal(action,'calendarAccountStatus');assert.equal(p.userId,'u1');return {taskDelivery:{calendarId:'personal@example.test',tasks:1,sent:0,queued:0,failed:1,lastError:'Kalenderzustellung HTTP 403'}};};
+  await x.click('[data-act="calendarDeliveryStatus"]');assert.match(panel.textContent,/HTTP 403/);assert.doesNotMatch(panel.textContent,/von Google bestätigt/);assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});
