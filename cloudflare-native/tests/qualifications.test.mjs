@@ -11,12 +11,12 @@ async function tick(env,day){const snapshot=await loadSnapshot(env,{},{system:tr
 const rows=(env,t)=>env.DB.sqlite.prepare('SELECT data FROM records WHERE table_name=?').all(t).map(r=>JSON.parse(r.data));
 test('qualifications are tenant-scoped, admin-managed and staff see only their own record',async()=>{
  const env=testEnv();try{
-  const custom=await execute(env,call('a','qualificationTypeSave',{name:'Liftwart'}));await save(env,'u1','2024-02-29',['default_bma',custom.data.id]);
-  const own=await execute(env,call('1','qualificationsGet'));assert.equal(own.data.employees.length,1);assert.equal(own.data.employees[0].id,'u1');assert.equal(own.data.employees[0].firePass.expiresOn,'2029-02-28');assert.equal(own.data.employees[0].firePass.remindOn,'2027-08-28');
+  const custom=await execute(env,call('a','qualificationTypeSave',{name:'Liftwart'}));await save(env,'u1','2024-02-29',['default_bma','default_extinguisher','default_rwa',custom.data.id]);
+  const own=await execute(env,call('1','qualificationsGet'));assert.equal(own.data.catalog.find(q=>q.id==='default_bma').name,'Technik Seminar BMA');assert.equal(own.data.catalog.find(q=>q.id==='default_sprinkler').name,'Technik Seminar Sprinkler');assert.equal(own.data.catalog.filter(q=>q.name==='Technik Seminar RWA').length,1);assert.ok(own.data.catalog.some(q=>q.id==='default_rwa'&&q.name==='Fachkundiger Rauchwärmeabzugsanlage'));assert.ok(own.data.employees[0].qualificationIds.includes('default_bma'));assert.equal(own.data.catalog.find(q=>q.id==='default_extinguisher').name,'Fachkundiger Feuerlöscher ÖNORM F 1053');for(const id of ['default_extinguisher','default_rwa'])assert.ok(own.data.employees[0].qualificationIds.includes(id));for(const name of ['Fachkundiger Feuerlöscher ÖNORM F 1056','Fachkundiger Brandschutzklappen'])assert.equal(own.data.catalog.filter(q=>q.name===name).length,1);assert.equal(own.data.employees.length,1);assert.equal(own.data.employees[0].id,'u1');assert.equal(own.data.employees[0].firePass.expiresOn,'2029-02-28');assert.equal(own.data.employees[0].firePass.remindOn,'2027-08-28');
   const other=await execute(env,call('c','qualificationsGet'));assert.ok(!other.data.catalog.some(q=>q.name==='Liftwart'));assert.ok(!other.data.employees.some(e=>e.id==='u1'));
   for(const action of ['qualificationsSave','qualificationTypeSave'])await assert.rejects(()=>execute(env,call('1',action,{userId:'u1',qualificationIds:[],name:'Test'})),/Berechtigung|erlaubt|berechtigt|Zugriff/i);
   await assert.rejects(()=>execute(env,call('a','qualificationsSave',{userId:'x1',qualificationIds:[]})),/Zugriff|Firma|nicht gefunden/i);
-  await assert.rejects(()=>execute(env,call('a','qualificationTypeSave',{name:'bma kurs'})),/bereits/);
+  await assert.rejects(()=>execute(env,call('a','qualificationTypeSave',{name:'technik seminar bma'})),/bereits/);
   await assert.rejects(()=>save(env,'u1','2023-06-21',['bogus']));await assert.rejects(()=>save(env,'u1','2023-02-30',[]));await assert.rejects(()=>save(env,'u1','2099-01-01',[]));
  }finally{env.DB.sqlite.close();}
 });

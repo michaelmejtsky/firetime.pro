@@ -1,5 +1,5 @@
 // Tenant-owned qualifications; dates are business rules configured for FireTime.
-const FT_QUAL_DEFAULTS=[['bma','BMA Kurs'],['sprinkler','Sprinkler Kurs'],['extinguisher','Feuerlöscher Überprüfung'],['rwa','RWA Überprüfung'],['lighting','Not- & Sicherheitsbeleuchtung Überprüfung']];
+const FT_QUAL_DEFAULTS=[['bma','Technik Seminar BMA'],['sprinkler','Technik Seminar Sprinkler'],['extinguisher','Fachkundiger Feuerlöscher ÖNORM F 1053'],['extinguisher_1056','Fachkundiger Feuerlöscher ÖNORM F 1056'],['rwa','Fachkundiger Rauchwärmeabzugsanlage'],['rwa_seminar','Technik Seminar RWA'],['fire_dampers','Fachkundiger Brandschutzklappen'],['lighting','Not- & Sicherheitsbeleuchtung Überprüfung']];
 function ft_qualRows_(table){return ft_absenceRows_(table,runtime.schema[table],false);}
 function ft_qualPut_(table,row){const old=ft_qualRows_(table).find(x=>x.id===row.id);if(old){Object.assign(old,row);ft_absenceSave_(table,runtime.schema[table],old);}else ft_absenceAdd_(table,runtime.schema[table],row);}
 function ft_qualCatalog_(cid){return [...FT_QUAL_DEFAULTS.map(([id,name])=>({id:'default_'+id,name})),...ft_qualRows_('QualificationTypes').filter(x=>x.companyId===cid).map(x=>({id:x.id,name:x.name}))];}
