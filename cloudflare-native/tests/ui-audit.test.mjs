@@ -280,10 +280,10 @@ test('expert qualification date fields reveal on selection, save independent dat
   await x.view('staff');const selector=x.w.document.querySelector('[name="uiQualUser"]');selector.value='u1';selector.dispatchEvent(new x.w.Event('change',{bubbles:true}));await x.settle();
   const form=x.w.document.querySelector('#uiQualificationsForm');for(const [id,date] of [['default_extinguisher','2022-01-15'],['default_extinguisher_1056','2023-02-28'],['default_rwa','2024-06-01']]){
    const check=form.querySelector('[name="qualificationIds"][value="'+id+'"]');assert.ok(form.querySelector('[data-qual-date="'+id+'"]').hidden);check.checked=true;check.dispatchEvent(new x.w.Event('change',{bubbles:true}));assert.equal(form.querySelector('[data-qual-date="'+id+'"]').hidden,false);
-   const input=form.querySelector('[data-qualification-date="'+id+'"]');input.value=date;input.dispatchEvent(new x.w.Event('change',{bubbles:true}));assert.match(input.closest('[data-qual-date]').textContent,/Gültig bis/);
+   const input=form.querySelector('[data-qualification-date="'+id+'"]');input.value=date;input.dispatchEvent(new x.w.Event('change',{bubbles:true}));assert.match(input.closest('[data-qual-date]').textContent,/Gültig bis/);assert.match(input.closest('[data-qual-date]').textContent,id==='default_extinguisher'?/15.01.2025/:id==='default_extinguisher_1056'?/28.02.2026/:/01.06.2029/);
   }
   form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();
   const records=x.env.DB.sqlite.prepare("SELECT data FROM records WHERE table_name='EmployeeQualifications' AND user_id='u1'").all().map(r=>JSON.parse(r.data));assert.equal(records.find(r=>r.qualificationId==='default_rwa').lastTraining,'2024-06-01');
-  x.w.eval("ST.token='1'.repeat(64)");await x.view('profile');const content=x.w.document.querySelector('#uiQualifications');assert.match(content.textContent,/Fachkundiger Feuerlöscher ÖNORM F 1053/);assert.match(content.textContent,/15.01.2027/);assert.match(content.textContent,/01.06.2029/);assert.equal(content.querySelector('form'),null);assert.deepEqual(x.errors,[]);
+  x.w.eval("ST.token='1'.repeat(64)");await x.view('profile');const content=x.w.document.querySelector('#uiQualifications');assert.match(content.textContent,/Fachkundiger Feuerlöscher ÖNORM F 1053/);assert.match(content.textContent,/15.01.2025/);assert.match(content.textContent,/01.06.2029/);assert.equal(content.querySelector('form'),null);assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });

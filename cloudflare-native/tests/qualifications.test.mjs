@@ -63,22 +63,23 @@ test('terminal reminder delivery errors are not silently requeued as possible du
  }finally{env.DB.sqlite.close();}
 });
 
-test('each expert qualification has its own five-year period and warns after four years, once per recipient and phase',async()=>{
+test('extinguisher qualifications last three years with two-year warnings; RWA retains five years and four-year warnings',async()=>{
  const env=testEnv();Object.assign(env,{MAIL_ENABLED:'true',MAIL_API_KEY:'synthetic',MAIL_FROM:'sender@example.test'});const ids=['default_extinguisher','default_extinguisher_1056','default_rwa'];
- const update=dates=>execute(env,call('a','qualificationsSave',{userId:'u1',lastTraining:'',qualificationIds:ids,qualificationDates:Object.fromEntries(ids.map(id=>[id,dates]))}));
+ const update=date=>execute(env,call('a','qualificationsSave',{userId:'u1',lastTraining:'',qualificationIds:ids,qualificationDates:Object.fromEntries(ids.map(id=>[id,date]))}));
  try{
   await update('2022-01-15');const own=(await execute(env,call('1','qualificationsGet'))).data;
-  for(const id of ids){assert.equal(own.employees[0].qualificationValidity[id].expiresOn,'2027-01-15');assert.equal(own.employees[0].qualificationValidity[id].remindOn,'2026-01-15');}
-  assert.equal((await tick(env,'2026-01-14')).queued,0);assert.equal((await tick(env,'2026-01-15')).queued,6);assert.equal((await tick(env,'2026-01-16')).queued,0);
-  assert.equal((await tick(env,'2027-01-15')).queued,0);assert.equal((await tick(env,'2027-01-16')).queued,6);assert.equal((await tick(env,'2027-01-17')).queued,0);
+  for(const id of ids){const fire=id!=='default_rwa',p=own.employees[0].qualificationValidity[id];assert.equal(p.expiresOn,fire?'2025-01-15':'2027-01-15');assert.equal(p.remindOn,fire?'2024-01-15':'2026-01-15');assert.equal(own.catalog.find(q=>q.id===id).validityMonths,fire?36:60);}
+  assert.equal((await tick(env,'2024-01-14')).queued,0);assert.equal((await tick(env,'2024-01-15')).queued,4);assert.equal((await tick(env,'2024-01-16')).queued,0);
+  assert.equal((await tick(env,'2025-01-15')).queued,0);assert.equal((await tick(env,'2025-01-16')).queued,4);assert.equal((await tick(env,'2025-01-17')).queued,0);
+  assert.equal((await tick(env,'2026-01-15')).queued,2);assert.equal((await tick(env,'2026-01-16')).queued,0);assert.equal((await tick(env,'2027-01-15')).queued,0);assert.equal((await tick(env,'2027-01-16')).queued,2);
   assert.ok(rows(env,'Notifications').every(n=>n.kind==='QUALIFICATION'));assert.deepEqual(new Set(rows(env,'Notifications').map(n=>n.userId)),new Set(['u1','a1']));
-  await update('2026-12-01');assert.equal((await tick(env,'2027-01-17')).queued,0);assert.equal((await tick(env,'2030-12-01')).queued,6);
+  await update('2026-12-01');assert.equal((await tick(env,'2027-01-17')).queued,0);assert.equal((await tick(env,'2028-12-01')).queued,4);assert.equal((await tick(env,'2030-12-01')).queued,6);
  }finally{env.DB.sqlite.close();}
 });
 test('expert dates remain independent, survive old clients and reject invalid dates without changing existing records',async()=>{
  const env=testEnv(),ids=['default_extinguisher','default_rwa'];try{
   await execute(env,call('a','qualificationsSave',{userId:'u1',qualificationIds:ids,qualificationDates:{default_extinguisher:'2020-02-29',default_rwa:'2024-06-01'}}));
-  await save(env,'u1','',ids);let e=(await execute(env,call('1','qualificationsGet'))).data.employees[0];assert.equal(e.qualificationValidity.default_extinguisher.expiresOn,'2025-02-28');assert.equal(e.qualificationValidity.default_rwa.expiresOn,'2029-06-01');
+  await save(env,'u1','',ids);let e=(await execute(env,call('1','qualificationsGet'))).data.employees[0];assert.equal(e.qualificationValidity.default_extinguisher.expiresOn,'2023-02-28');assert.equal(e.qualificationValidity.default_rwa.expiresOn,'2029-06-01');
   for(const dates of [{default_rwa:'2099-01-01'},{default_rwa:'2024-02-30'},{other:'2024-01-01'}])await assert.rejects(()=>execute(env,call('a','qualificationsSave',{userId:'u1',qualificationIds:ids,qualificationDates:dates})),/Datum|Zukunft|Weiterbildungsdaten/);
   e=(await execute(env,call('1','qualificationsGet'))).data.employees[0];assert.equal(e.qualificationValidity.default_rwa.lastTraining,'2024-06-01');
   await save(env,'u2','',['default_extinguisher']);const other=(await execute(env,call('2','qualificationsGet'))).data.employees[0];assert.equal(other.qualificationValidity.default_extinguisher.status,'MISSING');
