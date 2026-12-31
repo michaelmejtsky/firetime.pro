@@ -1,13 +1,15 @@
-# Qualifikationen und Brandschutzpass
+# Qualifikationen und Fristen
 
-Firmenadmin: **Mitarbeiter → Qualifikationen & Brandschutzpass**. Mitarbeiter wählen, letzte absolvierte Weiterbildung eintragen, vorhandene Ausbildungen anhaken und speichern. Die Frist beträgt gemäß FireTime-Vorgabe fünf Kalenderjahre. Ein Datum am 29. Februar endet in einem Nichtschaltjahr am 28. Februar. Ohne Datum wird keine Gültigkeit angenommen und keine Fristerinnerung erzeugt.
+Firmenadmin: **Mitarbeiter → Qualifikationen & Brandschutzpass → Ausbildungen & Brandschutzpass bearbeiten**. Mitarbeiter wählen, Ausbildungen anhaken und speichern. Mitarbeiter sehen ihren eigenen Stand unter **Mein Konto → Ausbildungen & Brandschutzpass**. Daten und eigene Ausbildungsbezeichnungen sind pro Firma getrennt; Änderungen werden protokolliert.
 
-Die Übersicht zeigt alle Mitarbeiter, ihre Ausbildungen und den Passstatus. Der Filter zeigt z. B. alle Personen mit BMA-Kurs. Unter „Eigene Ausbildung hinzufügen“ kann der Firmenadmin weitere Bezeichnungen anlegen. Die fünf vorgegebenen Ausbildungen sind BMA, Sprinkler, Feuerlöscher, RWA und Not-/Sicherheitsbeleuchtung. Diese Haken dokumentieren die hinterlegten Ausbildungen; außer dem Brandschutzpass werden keine Ablaufintervalle angenommen.
+## Ablaufüberwachung
 
-Mitarbeiter sehen ihren eigenen Stand unter **Mein Konto → Qualifikationen & Brandschutzpass**. Die Pflege erfolgt ausschließlich durch Firmen-/Systemadmin. Daten und eigene Ausbildungsbezeichnungen sind pro Firma getrennt; Änderungen werden protokolliert.
+Beim Brandschutzpass gilt die FireTime-Vorgabe von fünf Kalenderjahren ab letzter Weiterbildung, mit Erinnerung 18 Monate vor Ablauf.
 
-Ab 18 Kalendermonaten vor Ablauf wird einmal pro Weiterbildung an den aktiven Mitarbeiter und alle aktiven Firmenadmins erinnert. Am Tag nach Ablauf folgt einmalig ein Überfälligkeitshinweis. Ist der Mitarbeiter selbst Firmenadmin, erhält er den jeweiligen Hinweis nur einmal pro Kanal. Ein neues Weiterbildungsdatum beginnt einen neuen Zyklus. Die regelmäßige Worker-Automatik prüft alle fünf Minuten. E-Mail und Push werden unabhängig vorgemerkt; Push benötigt ein registriertes Gerät und E-Mail eine gültige zentrale Mailverbindung. Vormerken bestätigt keinen Eingang. Vorübergehende Zustellfehler werden über die bestehende Outbox wiederholt. Endgültige Fehler bleiben im Zustellstatus stehen; eine unklare Providerantwort wird nicht stillschweigend erneut versendet. Ist ein Kanal nicht eingerichtet, kann er beim nächsten Lauf erneut vorgemerkt werden.
+Für **Fachkundiger Feuerlöscher ÖNORM F 1053**, **Fachkundiger Feuerlöscher ÖNORM F 1056** und **Fachkundiger - Rauch-Wärme-Abzugsanlage** wird jeweils ein eigenes Weiterbildungsdatum gespeichert. Die Frist beträgt fünf Jahre; erinnert wird ein Jahr vor Ablauf, also nach vier Jahren. Ein Datum am 29. Februar endet in einem Nichtschaltjahr am 28. Februar. Ohne Datum wird keine Gültigkeit angenommen und keine Fristerinnerung erzeugt. Die übrigen Ausbildungen werden als Häkchen geführt.
 
-Bei **Aufgaben → Aufgabe erstellen → Benötigte Qualifikation** können geeignete Mitarbeiter gefiltert werden. Der Server prüft bei der Zuordnung erneut die hinterlegte Qualifikation. „Gültiger Brandschutzpass“ erlaubt auch den gelben Status innerhalb der noch laufenden Gültigkeit, sperrt aber abgelaufene/fehlende Daten. Aufgaben ohne Qualifikationsfilter bleiben allgemein zuordenbar.
+Mitarbeiter und aktive Firmenadmins erhalten je Fristphase und Weiterbildungsdatum eine Erinnerung über die verfügbaren E-Mail- und Push-Kanäle. Der Status wechselt nach dem letzten Gültigkeitstag auf „Abgelaufen“; dazu wird eine eigene Meldung vorgemerkt. Wiederholte Läufe erzeugen keine täglichen Doppelmeldungen. Eine neue Weiterbildung startet einen neuen Zyklus. Alte Häkchen bleiben bei Umbenennungen erhalten.
 
-Für die neuen Daten werden drei logische Tabellen innerhalb der bestehenden D1-Records-Struktur genutzt. Kein manueller SQL-Import und keine zusätzlichen Google-Berechtigungen erforderlich.
+## Aufgaben
+
+Die Aufgabenvergabe ist unabhängig von Qualifikationen. Im Aufgabenformular werden Mitarbeiter direkt ausgewählt. Dort werden weder Ausbildungen angezeigt noch Mitarbeiter nach Ausbildung gefiltert. Auch der Server verlangt keine Qualifikationsvoraussetzung. Mitarbeiter dürfen nur aus der eigenen Firma ausgewählt werden.

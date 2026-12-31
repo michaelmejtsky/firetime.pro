@@ -12,11 +12,11 @@ const rows=(env,t)=>env.DB.sqlite.prepare('SELECT data FROM records WHERE table_
 test('qualifications are tenant-scoped, admin-managed and staff see only their own record',async()=>{
  const env=testEnv();try{
   const custom=await execute(env,call('a','qualificationTypeSave',{name:'Liftwart'}));await save(env,'u1','2024-02-29',['default_bma','default_extinguisher','default_rwa',custom.data.id]);
-  const own=await execute(env,call('1','qualificationsGet'));assert.equal(own.data.catalog.find(q=>q.id==='default_bma').name,'Technik Seminar BMA');assert.equal(own.data.catalog.find(q=>q.id==='default_sprinkler').name,'Technik Seminar Sprinkler');assert.equal(own.data.catalog.filter(q=>q.name==='Technik Seminar RWA').length,1);assert.ok(own.data.catalog.some(q=>q.id==='default_rwa'&&q.name==='Fachkundiger Rauchwärmeabzugsanlage'));assert.ok(own.data.employees[0].qualificationIds.includes('default_bma'));assert.equal(own.data.catalog.find(q=>q.id==='default_extinguisher').name,'Fachkundiger Feuerlöscher ÖNORM F 1053');for(const id of ['default_extinguisher','default_rwa'])assert.ok(own.data.employees[0].qualificationIds.includes(id));for(const name of ['Fachkundiger Feuerlöscher ÖNORM F 1056','Fachkundiger Brandschutzklappen'])assert.equal(own.data.catalog.filter(q=>q.name===name).length,1);assert.equal(own.data.employees.length,1);assert.equal(own.data.employees[0].id,'u1');assert.equal(own.data.employees[0].firePass.expiresOn,'2029-02-28');assert.equal(own.data.employees[0].firePass.remindOn,'2027-08-28');
+  const own=await execute(env,call('1','qualificationsGet'));assert.equal(own.data.catalog.find(q=>q.id==='default_bma').name,'Technik-Seminar BMA');assert.equal(own.data.catalog.find(q=>q.id==='default_sprinkler').name,'Technik-Seminar Sprinkler');assert.equal(own.data.catalog.filter(q=>q.name==='Technik-Seminar RWA').length,1);assert.ok(own.data.catalog.some(q=>q.id==='default_rwa'&&q.name==='Fachkundiger - Rauch-Wärme-Abzugsanlage'));assert.ok(own.data.employees[0].qualificationIds.includes('default_bma'));assert.equal(own.data.catalog.find(q=>q.id==='default_extinguisher').name,'Fachkundiger Feuerlöscher ÖNORM F 1053');for(const id of ['default_extinguisher','default_rwa'])assert.ok(own.data.employees[0].qualificationIds.includes(id));for(const name of ['Fachkundiger Feuerlöscher ÖNORM F 1056','Fachkundiger Brandschutzklappen'])assert.equal(own.data.catalog.filter(q=>q.name===name).length,1);assert.equal(own.data.employees.length,1);assert.equal(own.data.employees[0].id,'u1');assert.equal(own.data.employees[0].firePass.expiresOn,'2029-02-28');assert.equal(own.data.employees[0].firePass.remindOn,'2027-08-28');
   const other=await execute(env,call('c','qualificationsGet'));assert.ok(!other.data.catalog.some(q=>q.name==='Liftwart'));assert.ok(!other.data.employees.some(e=>e.id==='u1'));
   for(const action of ['qualificationsSave','qualificationTypeSave'])await assert.rejects(()=>execute(env,call('1',action,{userId:'u1',qualificationIds:[],name:'Test'})),/Berechtigung|erlaubt|berechtigt|Zugriff/i);
   await assert.rejects(()=>execute(env,call('a','qualificationsSave',{userId:'x1',qualificationIds:[]})),/Zugriff|Firma|nicht gefunden/i);
-  await assert.rejects(()=>execute(env,call('a','qualificationTypeSave',{name:'technik seminar bma'})),/bereits/);
+  await assert.rejects(()=>execute(env,call('a','qualificationTypeSave',{name:'technik-seminar bma'})),/bereits/);
   await assert.rejects(()=>save(env,'u1','2023-06-21',['bogus']));await assert.rejects(()=>save(env,'u1','2023-02-30',[]));await assert.rejects(()=>save(env,'u1','2099-01-01',[]));
  }finally{env.DB.sqlite.close();}
 });
@@ -33,12 +33,12 @@ test('18-month warning and expiry notify employee and admin once, renewal schedu
 test('missing dates do not send reminders and an admin employee is notified only once',async()=>{
  const env=testEnv();Object.assign(env,{MAIL_ENABLED:'true',MAIL_API_KEY:'synthetic',MAIL_FROM:'sender@example.test'});try{await save(env,'u1','',[]);assert.equal((await tick(env,'2026-12-21')).queued,0);await save(env,'a1');assert.equal((await tick(env,'2026-12-21')).queued,1);}finally{env.DB.sqlite.close();}
 });
-test('qualification-constrained assignments reject unqualified recipients atomically',async()=>{
+test('task assignment is independent of qualifications, including obsolete filter fields',async()=>{
  const env=testEnv();try{
   await save(env);const request={kind:'TASK',title:'BMA prüfen',body:'Prüfung',recipientIds:['u1','u2'],requiredQualificationId:'default_bma'};
-  await assert.rejects(()=>execute(env,call('a','tasksCreate',request)),/Qualifikation/);assert.equal(rows(env,'CommThreads').length,0);
+  const all=await execute(env,call('a','tasksCreate',request));assert.equal(all.data.created,2);
   const result=await execute(env,call('a','tasksCreate',{...request,recipientIds:['u1']}));assert.equal(result.data.created,1);
-  await assert.rejects(()=>execute(env,call('a','tasksCreate',{...request,requiredQualificationId:'firepass',recipientIds:['u2']})),/Qualifikation/);
+  assert.equal((await execute(env,call('a','tasksCreate',{...request,requiredQualificationId:'firepass',recipientIds:['u2']}))).data.created,1);
   assert.equal(record(env,'Users','u1').monthlyHours,25);
  }finally{env.DB.sqlite.close();}
 });

@@ -20,7 +20,6 @@ function ft_tasksCreate_(actor,p){
  if(!Array.isArray(p.recipientIds)||!p.recipientIds.length||p.recipientIds.length>50)throw Error('Bitte 1 bis 50 Mitarbeiter auswählen.');
  const ids=[...new Set(p.recipientIds.map(String))];if(ids.length!==p.recipientIds.length)throw Error('Mitarbeiter wurde doppelt ausgewählt.');
  for(const id of ids){const u=ft_user_(actor,id);if(u.companyId!==c.id||u.status!=='ACTIVE'||u.role!=='STAFF')throw Error('Mitarbeiterauswahl ist nicht zulässig.');}
- if(p.requiredQualificationId){const q=String(p.requiredQualificationId);if(q!=='firepass'&&!ft_qualCatalog_(c.id).some(t=>t.id===q))throw Error('Ungültige Qualifikation.');if(ids.some(id=>!ft_qualMatches_(c.id,id,q)))throw Error('Ein ausgewählter Mitarbeiter hat die benötigte Qualifikation nicht.');}
  // Validate the whole recipient set before creating a task/file or queueing a notification.
  const threads=[];let sharedAttachment='';for(const id of ids){
   const r=ft_commCreate_(actor,{...p,photo:threads.length?undefined:p.photo,kind:'TASK',recipientId:id});

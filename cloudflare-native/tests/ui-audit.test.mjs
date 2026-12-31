@@ -213,14 +213,14 @@ test('system-admin push status finishes without selecting a company and exposes 
  }finally{x.close();}
 });
 
-test('admin saves a custom qualification and fire-pass date, filters task recipients; employee sees own qualifications',async()=>{
+test('admin saves a custom qualification and fire-pass date, keeps tasks independent; employee sees own qualifications',async()=>{
  const x=await ui('a');try{
   await x.view('staff');let form=x.w.document.querySelector('#uiQualificationTypeForm');assert.ok(form);form.elements.name.value='Liftwart';form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();
   const course=JSON.parse(x.env.DB.sqlite.prepare("SELECT data FROM records WHERE table_name='QualificationTypes'").get().data);
   form=x.w.document.querySelector('#uiQualificationsForm');assert.equal(form.dataset.user,'u1');form.elements.lastTraining.value='2023-06-21';form.querySelector('[name="qualificationIds"][value="'+course.id+'"]').checked=true;form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();
   const pass=JSON.parse(x.env.DB.sqlite.prepare("SELECT data FROM records WHERE table_name='FirePassRecords'").get().data);assert.equal(pass.lastTraining,'2023-06-21');assert.match(x.w.document.querySelector('#uiQualifications').textContent,/Weiterbildung einplanen/);
-  await x.view('messages');await x.click('[data-act="ui:taskNew"]');const filter=x.w.document.querySelector('[name="requiredQualificationId"]');assert.ok(filter);filter.value=course.id;filter.dispatchEvent(new x.w.Event('change',{bubbles:true}));await x.settle();
-  assert.equal(x.w.document.querySelector('[name="recipientIds"][value="u1"]').closest('label').hidden,false);assert.equal(x.w.document.querySelector('[name="recipientIds"][value="u2"]').closest('label').hidden,true);
+  await x.view('messages');await x.click('[data-act="ui:taskNew"]');assert.equal(x.w.document.querySelector('[name="requiredQualificationId"]'),null);assert.equal(x.w.document.querySelector('[data-qual-info]'),null);
+  for(const id of ['u1','u2'])assert.equal(x.w.document.querySelector('[name="recipientIds"][value="'+id+'"]').closest('label').hidden,false);
   x.w.eval("ST.token='1'.repeat(64);ST.h=null;ST.tab='profile';");await x.view('profile');assert.match(x.w.document.querySelector('#uiQualifications').textContent,/Liftwart/);assert.ok(!x.w.document.querySelector('#uiQualificationsForm'));assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
