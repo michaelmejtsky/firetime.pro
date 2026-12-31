@@ -148,3 +148,31 @@ test('multi-day reservations cover the whole interval and allow an adjacent book
   assert.equal((await x.reserve('2',{start:'2030-01-18T08:00',end:'2030-01-18T09:00'})).status,'CONFIRMED');
  }finally{x.close();}
 });
+
+test('scheduled blocks reject overlapping bookings, allow exact boundaries and preserve their period during setup',async()=>{
+ const x=await fixture();try{
+  await x.setup();const vehicleId=await x.vehicle();await x.api('a','vehicleBlock',{vehicleId,blocked:true,mode:'period',start:future+'T08:00',end:future+'T10:00',reason:'Werkstatt'});
+  for(const [start,end] of [['07:00','08:01'],['08:00','10:00'],['09:59','11:00']])await assert.rejects(()=>x.reserve('1',{start:future+'T'+start,end:future+'T'+end}),/Werkstatt/);
+  assert.equal((await x.api('1','vehicleCheck',{vehicleId,start:future+'T06:00',end:future+'T08:00'})).available,true);
+  assert.equal((await x.reserve('1',{start:future+'T06:00',end:future+'T08:00'})).status,'CONFIRMED');assert.equal((await x.reserve('2',{start:future+'T10:00',end:future+'T11:00'})).status,'CONFIRMED');
+  const state=await x.state(),v=state.vehicles.find(v=>v.id===vehicleId);assert.equal(v.blockStart,Date.parse(future+'T08:00:00+01:00'));assert.equal(v.blockEnd,Date.parse(future+'T10:00:00+01:00'));
+  await x.api('a','vehicleSetup',{calendarId:state.calendarId,revision:state.revision,vehicles:state.vehicles});assert.equal((await x.state()).vehicles.find(v=>v.id===vehicleId).blockEnd,v.blockEnd);
+  await x.api('b','vehicleBlock',{vehicleId,blocked:false});assert.equal((await x.reserve()).status,'CONFIRMED');
+ }finally{x.close();}
+});
+test('invalid, past and daylight-saving gap block periods fail without changing the existing block',async()=>{
+ const x=await fixture();try{
+  await x.setup();const vehicleId=await x.vehicle();await x.api('a','vehicleBlock',{vehicleId,blocked:true,reason:'Existing'});
+  for(const p of [{mode:'bad'},{mode:'period',start:future+'T10:00',end:future+'T08:00'},{mode:'period',start:'2020-01-01T08:00',end:'2020-01-01T09:00'},{mode:'period',start:'2030-03-31T02:30',end:'2030-03-31T04:00'}])await assert.rejects(()=>x.api('a','vehicleBlock',{vehicleId,blocked:true,...p}));
+  assert.equal((await x.state()).vehicles.find(v=>v.id===vehicleId).blockReason,'Existing');
+  await assert.rejects(()=>x.api('1','vehicleBlock',{vehicleId,blocked:true,mode:'period',start:future+'T08:00',end:future+'T10:00'}),/Firmenadmin/);
+ }finally{x.close();}
+});
+test('a scheduled block arriving during a Google write rolls back only an overlapping unconfirmed booking',async()=>{
+ for(const overlap of [true,false]){
+  const x=await fixture();try{
+   await x.setup();const vehicleId=await x.vehicle();x.mode.afterPost=()=>x.api('a','vehicleBlock',{vehicleId,blocked:true,mode:'period',start:future+(overlap?'T09:00':'T10:00'),end:future+'T12:00'});
+   const result=await x.reserve();assert.equal(result.status,overlap?'FAILED':'CONFIRMED');assert.equal(x.items.size,overlap?0:1);
+  }finally{x.close();}
+ }
+});

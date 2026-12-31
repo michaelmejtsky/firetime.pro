@@ -287,3 +287,16 @@ test('expert qualification date fields reveal on selection, save independent dat
   x.w.eval("ST.token='1'.repeat(64)");await x.view('profile');const content=x.w.document.querySelector('#uiQualifications');assert.match(content.textContent,/Fachkundiger Feuerlöscher ÖNORM F 1053/);assert.match(content.textContent,/15.01.2025/);assert.match(content.textContent,/01.06.2029/);assert.equal(content.querySelector('form'),null);assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
+
+test('vehicle block dialog saves a timed period; cards switch on and off without clearing booking inputs',async()=>{
+ const x=await ui('a');try{
+  x.w.eval("ST.tab='vehicles';ST.month='2030-01'");let now=Date.parse('2030-01-15T07:00:00+01:00');x.w.Date.now=()=>now;
+  const begin=now+3600000,end=begin+3600000,data={configured:true,connected:true,enabled:true,calendarError:'',vehicles:[{id:'car',name:'Skoda',aliases:[],blocked:false}],events:[],pending:[],users:[{id:'a1',name:'Test a1'}],now:new Date(now).toISOString(),revision:1,canEdit:true};
+  const content=x.w.document.getElementById('content');content.innerHTML=x.w.eval('ftVehicleBody('+JSON.stringify(data)+')');await x.click('[data-act="vehicleBlock"]');let form=x.w.document.querySelector('#vehicleBlockForm');assert.ok(form);assert.equal(form.elements.mode.value,'immediate');assert.equal(form.elements.startDay.disabled,true);
+  form.elements.mode.value='period';form.elements.mode.dispatchEvent(new x.w.Event('change',{bubbles:true}));assert.equal(form.elements.startDay.disabled,false);form.elements.startDay.value='2030-01-15';form.elements.startTime.value='08:00';form.elements.endDay.value='2030-01-15';form.elements.endTime.value='09:00';
+  x.w.api=async()=>{throw Error('Das Ende muss nach dem Beginn liegen.');};form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();assert.match(form.querySelector('[data-vehicle-block-error]').textContent,/Ende muss/);assert.ok(x.w.document.querySelector('#vehicleBlockDialog'));
+  let saved;x.w.api=async(action,p)=>{assert.equal(action,'vehicleBlock');saved=p;return {};};x.w.ftVehicleRefresh=()=>{};form.dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));await x.settle();assert.equal(saved.mode,'period');assert.equal(saved.start,'2030-01-15T08:00');assert.equal(saved.end,'2030-01-15T09:00');assert.equal(x.w.document.querySelector('#vehicleBlockDialog'),null);
+  data.vehicles[0]={...data.vehicles[0],blocked:true,blockStart:begin,blockEnd:end};let onBoundary;x.w.setTimeout=callback=>{onBoundary=callback;return 0;};content.innerHTML=x.w.eval('ftVehicleBody('+JSON.stringify(data)+')');assert.match(content.querySelector('.vehicle-cards').textContent,/Sperre geplant/);const booking=content.querySelector('#vehicleReserveForm');booking.elements.day.value='2030-01-17';
+  now=begin;onBoundary();assert.match(content.querySelector('.vehicle-cards').textContent,/Gesperrt/);assert.equal(booking.elements.day.value,'2030-01-17');now=end;onBoundary();assert.match(content.querySelector('.vehicle-cards').textContent,/Jetzt frei/);assert.equal(booking.elements.day.value,'2030-01-17');assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});

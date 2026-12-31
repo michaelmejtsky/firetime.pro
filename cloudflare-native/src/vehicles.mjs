@@ -24,7 +24,9 @@ function context(snapshot,p){
  return {actor,cid,company,people,key:'calendar:'+cid,canEdit:['ADMIN','SYSADMIN'].includes(actor.role)};
 }
 async function settings(env,cid){const row=await sql(env,'SELECT * FROM vehicle_settings WHERE company_id=?',cid).first();return row?{...row,vehicles:JSON.parse(row.vehicles_json)}:null;}
-async function assertBookable(env,cid,id){const cfg=await settings(env,cid),v=cfg?.vehicles.find(v=>v.id===id);if(!v||v.blocked===true)throw Object.assign(fail(v?.blockReason?'Fahrzeug gesperrt: '+v.blockReason:'Dieses Fahrzeug ist für Reservierungen gesperrt.',409),{vehicleBlocked:true});return v;}
+export function vehicleBlockOverlaps(v,start,end){return v?.blocked===true&&(!v.blockEnd||v.blockStart<end&&v.blockEnd>start);}
+async function assertBookable(env,cid,id,start,end){const cfg=await settings(env,cid),v=cfg?.vehicles.find(v=>v.id===id);if(!v||vehicleBlockOverlaps(v,start,end))throw Object.assign(fail(v?.blockReason?'Fahrzeug gesperrt: '+v.blockReason:'Dieses Fahrzeug ist für diesen Zeitraum gesperrt.',409),{vehicleBlocked:true});return v;}
+
 function instant(value){
  const s=String(value||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?$/.test(s))throw fail('Beginn und Ende mit Datum und Uhrzeit eingeben.');
  const [y,m,d]=s.slice(0,10).split('-').map(Number);if(new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10)!==s.slice(0,10))throw fail('Ungültiges Datum.');
@@ -55,7 +57,7 @@ function conflicts(items,cfg,cid,vehicleId,start,end,exclude=''){
 async function getEvent(env,c,row){const r=await calendarOAuthFetch(env,c.key,'calendars/'+encodeURIComponent(row.calendar_id)+'/events/'+encodeURIComponent(row.event_id));if([404,410].includes(r.status))return null;return json(r,'Reservierungsstatus konnte nicht geprüft werden');}
 function ownEvent(e,c,row){return e?.extendedProperties?.private?.ftVehicleCompany===c.cid&&e.extendedProperties.private.ftVehicleBooking===row.id&&e.extendedProperties.private.ftVehicleId===row.vehicle_id;}
 async function update(env,row,status,error='',lease=0){
- const owned=row._ownedLease!==undefined,guard=status==='CONFIRMED'?" AND EXISTS(SELECT 1 FROM vehicle_settings s,json_each(s.vehicles_json) v WHERE s.company_id=vehicle_bookings.company_id AND json_extract(v.value,'$.id')=vehicle_bookings.vehicle_id AND coalesce(json_extract(v.value,'$.blocked'),0)=0)":'',changed=await sql(env,'UPDATE vehicle_bookings SET status=?,error=?,lease_until=?,updated_at=? WHERE id=? AND company_id=?'+(owned?' AND lease_until=?':'')+guard+' RETURNING *',status,String(error).slice(0,300),lease,new Date().toISOString(),row.id,row.company_id,...(owned?[row._ownedLease]:[])).first();
+ const owned=row._ownedLease!==undefined,guard=status==='CONFIRMED'?" AND EXISTS(SELECT 1 FROM vehicle_settings s,json_each(s.vehicles_json) v WHERE s.company_id=vehicle_bookings.company_id AND json_extract(v.value,'$.id')=vehicle_bookings.vehicle_id AND (coalesce(json_extract(v.value,'$.blocked'),0)=0 OR (coalesce(json_extract(v.value,'$.blockEnd'),0)>0 AND (json_extract(v.value,'$.blockStart')>=vehicle_bookings.end_ms OR json_extract(v.value,'$.blockEnd')<=vehicle_bookings.start_ms))))":'',changed=await sql(env,'UPDATE vehicle_bookings SET status=?,error=?,lease_until=?,updated_at=? WHERE id=? AND company_id=?'+(owned?' AND lease_until=?':'')+guard+' RETURNING *',status,String(error).slice(0,300),lease,new Date().toISOString(),row.id,row.company_id,...(owned?[row._ownedLease]:[])).first();
  return publicBooking(changed||await sql(env,'SELECT * FROM vehicle_bookings WHERE id=? AND company_id=?',row.id,row.company_id).first());
 }
 async function removeOwnEvent(env,c,row,e){
@@ -69,11 +71,11 @@ async function resolve(env,c,row){
  const now=Date.now(),lease=now+120000,claimed=await sql(env,"UPDATE vehicle_bookings SET lease_until=? WHERE id=? AND company_id=? AND lease_until<? AND status IN ('PENDING','CANCEL_PENDING') RETURNING id",lease,row.id,c.cid,now).first();
  if(!claimed)return publicBooking({...row,error:'Die Reservierung wird gerade geprüft. Bitte gleich erneut aktualisieren.'});
  row._ownedLease=lease;
- const renew=async(checkBlock=true)=>{if(checkBlock&&row.status==='PENDING')await assertBookable(env,c.cid,row.vehicle_id);const next=Date.now()+120000;const saved=await sql(env,'UPDATE vehicle_bookings SET lease_until=? WHERE id=? AND company_id=? AND lease_until=? AND lease_until>? AND status=? RETURNING id',next,row.id,c.cid,row._ownedLease,Date.now(),row.status).first();if(!saved)throw Object.assign(fail('Die Reservierung wurde inzwischen weiterbearbeitet.',409),{leaseLost:true});row._ownedLease=next;};
+ const renew=async(checkBlock=true)=>{if(checkBlock&&row.status==='PENDING')await assertBookable(env,c.cid,row.vehicle_id,row.start_ms,row.end_ms);const next=Date.now()+120000;const saved=await sql(env,'UPDATE vehicle_bookings SET lease_until=? WHERE id=? AND company_id=? AND lease_until=? AND lease_until>? AND status=? RETURNING id',next,row.id,c.cid,row._ownedLease,Date.now(),row.status).first();if(!saved)throw Object.assign(fail('Die Reservierung wurde inzwischen weiterbearbeitet.',409),{leaseLost:true});row._ownedLease=next;};
  let attempted=Boolean(row.google_attempted);
  try{
   const cfg=await settings(env,c.cid);if(!cfg||cfg.calendar_id!==row.calendar_id||!cfg.vehicles.some(v=>v.id===row.vehicle_id))throw fail('Die Fahrzeugzuordnung wurde geändert. Firmenadmin verständigen.',409);
-  if(row.status==='PENDING')await assertBookable(env,c.cid,row.vehicle_id);
+  if(row.status==='PENDING')await assertBookable(env,c.cid,row.vehicle_id,row.start_ms,row.end_ms);
   await writableCalendar(env,c.key,row.calendar_id);
   let e=await getEvent(env,c,row);
   if(row.status==='CANCEL_PENDING'){await renew();await removeOwnEvent(env,c,row,e);return await update(env,row,'CANCELLED');}
@@ -95,7 +97,7 @@ async function resolve(env,c,row){
    const after=await events(env,c.key,row.calendar_id,row.start_ms,row.end_ms);
    if(conflicts(after,cfg,c.cid,row.vehicle_id,row.start_ms,row.end_ms,row.event_id).length){await renew();await removeOwnEvent(env,c,row,e);return await update(env,row,'CONFLICT','Während des Speicherns wurde eine Überschneidung erkannt. Diese FireTime-Reservierung wurde zurückgenommen.');}
   }
-  await assertBookable(env,c.cid,row.vehicle_id);return await update(env,row,'CONFIRMED');
+  await assertBookable(env,c.cid,row.vehicle_id,row.start_ms,row.end_ms);return await update(env,row,'CONFIRMED');
  }catch(err){
   if(err.leaseLost)return publicBooking(await sql(env,'SELECT * FROM vehicle_bookings WHERE id=? AND company_id=?',row.id,c.cid).first());
   if(err.vehicleBlocked){
@@ -116,7 +118,7 @@ async function setup(env,c,p){
   const name=String(v.name||'').trim();if(name.length<2||name.length>80||names.has(norm(name)))throw fail('Fahrzeugnamen müssen eindeutig sein und 2 bis 80 Zeichen haben.');names.add(norm(name));
   const words=[...new Set((Array.isArray(v.aliases)?v.aliases:[]).map(x=>String(x).trim()).filter(a=>a&&norm(a)!==norm(name)))];if(words.length>10||words.some(a=>a.length<2||a.length>80))throw fail('Je Fahrzeug maximal zehn Kalenderbegriffe mit 2 bis 80 Zeichen.');
   for(const a of [name,...words]){if(aliases.has(norm(a)))throw fail('Ein Kalenderbegriff darf nur zu einem Fahrzeug gehören.');aliases.add(norm(a));}
-  const old=previous?.vehicles.find(x=>x.id===v.id||norm(x.name)===norm(name));return {id:old?.id||hash(c.cid+'|'+norm(name)).slice(0,24),name,aliases:words.filter(a=>norm(a)!==norm(name)),blocked:old?.blocked===true,blockReason:old?.blockReason||'',blockedBy:old?.blockedBy||'',blockedAt:old?.blockedAt||''};
+  const old=previous?.vehicles.find(x=>x.id===v.id||norm(x.name)===norm(name));return {id:old?.id||hash(c.cid+'|'+norm(name)).slice(0,24),name,aliases:words.filter(a=>norm(a)!==norm(name)),blocked:old?.blocked===true,blockReason:old?.blockReason||'',blockedBy:old?.blockedBy||'',blockedAt:old?.blockedAt||'',blockStart:Number(old?.blockStart)||0,blockEnd:Number(old?.blockEnd)||0};
  });
  const calendarId=String(p.calendarId||'').trim();await writableCalendar(env,c.key,calendarId);
  const pending=(await sql(env,"SELECT * FROM vehicle_bookings WHERE company_id=? AND end_ms>? AND status IN ('PENDING','CONFIRMED','CANCEL_PENDING')",c.cid,Date.now()).all()).results;
@@ -135,9 +137,12 @@ export async function vehicleApi(env,snapshot,action,p={}){
   if(!c.canEdit)throw fail('Nur Firmenadmin und Systemadmin dürfen Fahrzeuge sperren.',403);
   if(!cfg||typeof p.blocked!=='boolean'||!cfg.vehicles.some(v=>v.id===p.vehicleId))throw fail('Fahrzeug und Sperrstatus prüfen.');
   const reason=String(p.reason||'').trim();if(reason.length>200)throw fail('Sperrgrund maximal 200 Zeichen.');
-  const vehicles=cfg.vehicles.map(v=>v.id===p.vehicleId?{...v,blocked:p.blocked,blockReason:p.blocked?reason:'',blockedBy:c.actor.id,blockedAt:new Date().toISOString()}:v);
+  let blockStart=0,blockEnd=0;const mode=p.mode||'immediate';
+  if(p.blocked&&!['immediate','period'].includes(mode))throw fail('Sofort oder Zeitraum auswählen.');
+  if(p.blocked&&mode==='period'){blockStart=instant(p.start);blockEnd=instant(p.end);if(blockEnd<=blockStart||blockEnd<=Date.now())throw fail('Das Ende der Sperre muss nach dem Beginn und in der Zukunft liegen.');}
+  const vehicles=cfg.vehicles.map(v=>v.id===p.vehicleId?{...v,blocked:p.blocked,blockStart,blockEnd,blockReason:p.blocked?reason:'',blockedBy:c.actor.id,blockedAt:new Date().toISOString()}:v);
   const changed=await sql(env,'UPDATE vehicle_settings SET vehicles_json=?,revision=revision+1,updated_by=?,updated_at=? WHERE company_id=? AND revision=? RETURNING company_id',JSON.stringify(vehicles),c.actor.id,new Date().toISOString(),c.cid,cfg.revision).first();
-  if(!changed)throw fail('Die Fahrzeugliste wurde gleichzeitig geändert. Bitte aktualisieren.',409);return {blocked:p.blocked,vehicleId:p.vehicleId};
+  if(!changed)throw fail('Die Fahrzeugliste wurde gleichzeitig geändert. Bitte aktualisieren.',409);return {blocked:p.blocked,vehicleId:p.vehicleId,blockStart,blockEnd};
  }
  if(action==='vehicleState'){
   const calendarId=cfg?.calendar_id||(norm(c.company.slug)==='bsb3100'?BSB_VEHICLE_CALENDAR:''),r=monthRange(p.month);let items=[],calendarError='';
@@ -158,7 +163,7 @@ export async function vehicleApi(env,snapshot,action,p={}){
  }
  if(!cfg||!integration||env.CALENDAR_ENABLED!=='true')throw fail('Der Firmenadmin muss zuerst Fahrzeugkalender und Fahrzeuge einrichten.',503);
  const vehicle=cfg.vehicles.find(v=>v.id===p.vehicleId);if(!vehicle)throw fail('Fahrzeug auswählen.');const r=range(p);
- if(vehicle.blocked===true)throw fail(vehicle.blockReason?'Fahrzeug gesperrt: '+vehicle.blockReason:'Dieses Fahrzeug ist für Reservierungen gesperrt.',409);
+ if(vehicleBlockOverlaps(vehicle,r.start,r.end))throw fail(vehicle.blockReason?'Fahrzeug gesperrt: '+vehicle.blockReason:'Dieses Fahrzeug ist für Reservierungen gesperrt.',409);
  if(action==='vehicleCheck'){const items=await events(env,c.key,cfg.calendar_id,r.start,r.end),busy=conflicts(items,cfg,c.cid,vehicle.id,r.start,r.end);const local=await sql(env,"SELECT id FROM vehicle_bookings WHERE company_id=? AND vehicle_id=? AND status IN ('PENDING','CANCEL_PENDING') AND start_ms<? AND end_ms>? LIMIT 1",c.cid,vehicle.id,r.end,r.start).first();return {available:!busy.length&&!local,conflicts:busy.map(e=>({title:String(e.summary||'Reserviert').slice(0,300),unassigned:!vehicleIdsForEvent(e,cfg.vehicles,c.cid).length})),localPending:Boolean(local)};}
  if(action!=='vehicleReserve')throw fail('Unbekannte Fahrzeugaktion.');
  const userId=String(p.userId||c.actor.id);if(!c.canEdit&&userId!==c.actor.id)throw fail('Mitarbeiter können nur unter ihrem eigenen Namen reservieren.',403);if(!c.people.some(u=>u.id===userId))throw fail('Aktiven Mitarbeiter dieser Firma auswählen.',403);

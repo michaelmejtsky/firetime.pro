@@ -411,7 +411,7 @@
           "items": [
             "Wähle oben den <b>Monat</b>. Unter <b>Fahrzeug anzeigen</b> kannst du die Liste auf ein Fahrzeug einschränken.",
             "Tippe im Kalender auf einen <b>Tag</b>. Darunter stehen die Reservierungen mit Name, Beginn und Ende. Mit <b>Alle Tage anzeigen</b> öffnest du wieder die ganze Monatsliste.",
-            "Mit <b>Aktualisieren</b> lädst du den aktuellen Stand. Die Fahrzeugkarten zeigen „Jetzt frei“, „Jetzt reserviert“ oder „Gesperrt“. Ein gesperrtes Fahrzeug kannst du nicht buchen; die Freigabe erfolgt durch den Firmen- oder Systemadmin."
+            "Mit <b>Aktualisieren</b> lädst du den aktuellen Stand. Die Fahrzeugkarten zeigen „Jetzt frei“, „Jetzt reserviert“ oder „Gesperrt“. Eine sofortige Sperre gilt bis zur Freigabe. Bei einer zeitlichen Sperre steht der Zeitraum auf der Fahrzeugkarte; davor und danach kannst du buchen. Nach dem Ende der Sperre ist das Fahrzeug automatisch wieder buchbar."
           ]
         },
         {
@@ -438,7 +438,7 @@
         {
           "type": "box",
           "title": "Die Reservierung wurde noch nicht bestätigt?",
-          "text": "„Wird geprüft“ ist noch keine bestätigte Buchung. Nutze beim Eintrag „Status prüfen“. Bei „Nicht reserviert“ oder „Überschneidung“ wähle einen anderen Zeitraum. Bei einer Fahrzeugsperre bleiben vorhandene Reservierungen stehen. Kläre mit dem Firmenadmin, ob du deine Buchung stornieren sollst."
+          "text": "„Wird geprüft“ ist noch keine bestätigte Buchung. Nutze beim Eintrag „Status prüfen“. Bei „Nicht reserviert“ oder „Überschneidung“ wähle einen anderen Zeitraum. Der Firmen- oder Systemadmin kann Fahrzeuge sofort oder für einen Zeitraum mit Datum und Uhrzeit sperren. Vorhandene Reservierungen bleiben stehen; kläre bei Bedarf eine Stornierung mit dem Firmenadmin."
         }
       ]
     },

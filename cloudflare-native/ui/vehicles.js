@@ -6,13 +6,16 @@ for(const type of ['vehicleState','vehicleCheck'])FT_CLARITY_READS.add(type);
 function ftVehicleRow(v={}){return '<div class="vehicle-config-row" data-vehicle-id="'+E(v.id||'')+'">'+input('Fahrzeug','vehicleName',v.name||'','text','maxlength="80"')+input('Weitere Bezeichnungen im Kalender (mit | trennen)','vehicleAliases',(v.aliases||[]).join(' | '),'text','maxlength="800"')+'<button type="button" class="btn danger" data-act="vehicleRowRemove">Entfernen</button></div>';}
 function ftVehicles_(){return monthPick()+uiRemote('vehicleState',{companyId:firm().id,month:ST.month},ftVehicleBody,'ftVehicleState');}
 function ftVehicleBody(data){
- ST.vehicleData=data;const ready=data.configured&&data.connected&&data.enabled&&!data.calendarError;
+ ST.vehicleData=data;ftVehicleScheduleBlocks(data);const ready=data.configured&&data.connected&&data.enabled&&!data.calendarError;
  const status=!data.enabled?'Kalenderdienst ist nicht aktiviert.':!data.connected?'Der Firmenadmin muss das Google-Konto unter Firmenprofil → Google Kalender verbinden.':data.calendarError||(!data.configured?'Fahrzeuge werden vom Firmenadmin eingerichtet.':'');
- const busyAtNow=v=>data.events.some(e=>(!e.vehicleIds.length||e.vehicleIds.includes(v.id))&&Date.parse(e.start)<=Date.parse(data.now)&&Date.parse(e.end)>Date.parse(data.now))||data.pending.some(b=>b.vehicleId===v.id&&['PENDING','CONFIRMED','CANCEL_PENDING'].includes(b.status)&&Date.parse(b.start)<=Date.parse(data.now)&&Date.parse(b.end)>Date.parse(data.now));
+ const busyAtNow=v=>data.events.some(e=>(!e.vehicleIds.length||e.vehicleIds.includes(v.id))&&Date.parse(e.start)<=Date.now()&&Date.parse(e.end)>Date.now())||data.pending.some(b=>b.vehicleId===v.id&&['PENDING','CONFIRMED','CANCEL_PENDING'].includes(b.status)&&Date.parse(b.start)<=Date.now()&&Date.parse(b.end)>Date.now());
  const uncertain=v=>!ready||data.events.some(e=>e.unknownTime&&(!e.vehicleIds.length||e.vehicleIds.includes(v.id)));
  let html='<div class="ui-toolbar"><div></div><button type="button" class="btn" data-act="vehicleRefresh">Aktualisieren</button></div>'+(status?'<p class="ui-note" role="status">'+E(status)+'</p>':'');
- const bookable=data.vehicles.filter(v=>!v.blocked);
- if(data.vehicles.length)html+='<div class="vehicle-cards">'+data.vehicles.map(v=>'<div class="card"><strong>'+E(v.name)+'</strong><span class="ui-pill '+(v.blocked?'bad':uncertain(v)?'warn':busyAtNow(v)?'warn':'ok')+'">'+(v.blocked?'Gesperrt':uncertain(v)?'Status offen':busyAtNow(v)?'Jetzt reserviert':'Jetzt frei')+'</span>'+(v.blocked&&v.blockReason?'<p class="vehicle-block-reason">'+E(v.blockReason)+'</p>':'')+(data.canEdit?'<button type="button" class="btn'+(v.blocked?'':' danger')+'" data-act="vehicleBlock" data-id="'+E(v.id)+'" data-blocked="'+(!v.blocked)+'">'+(v.blocked?'Freigeben':'Fahrzeug sperren')+'</button>':'')+'</div>').join('')+'</div>';
+ const bookable=data.vehicles.filter(v=>!v.blocked||v.blockEnd);
+ if(data.vehicles.length)html+='<div class="vehicle-cards">'+data.vehicles.map(v=>{
+  const active=ftVehicleBlockActive(v),planned=ftVehicleHasBlock(v)&&!active,blocked=ftVehicleHasBlock(v);
+  return '<div class="card"><strong>'+E(v.name)+'</strong><span class="ui-pill '+(active?'bad':planned||uncertain(v)||busyAtNow(v)?'warn':'ok')+'">'+(active?'Gesperrt':planned?'Sperre geplant':uncertain(v)?'Status offen':busyAtNow(v)?'Jetzt reserviert':'Jetzt frei')+'</span>'+(blocked&&v.blockEnd?'<p class="vehicle-block-reason">Sperre: '+E(ftViennaDateTime(new Date(v.blockStart).toISOString()))+' bis '+E(ftViennaDateTime(new Date(v.blockEnd).toISOString()))+'</p>':'')+(blocked&&v.blockReason?'<p class="vehicle-block-reason">'+E(v.blockReason)+'</p>':'')+(data.canEdit?'<button type="button" class="btn'+(blocked?'':' danger')+'" data-act="vehicleBlock" data-id="'+E(v.id)+'" data-blocked="'+(!blocked)+'">'+(blocked?'Freigeben':'Fahrzeug sperren')+'</button>'+(blocked?'<button type="button" class="btn" data-act="vehicleBlockEdit" data-id="'+E(v.id)+'">Sperre ändern</button>':''):'')+'</div>';
+ }).join('')+'</div>';
  if(ready&&bookable.length){
   const begin=ST.month===ftTimeToday_().slice(0,7)?stampInput(new Date(Date.now()+3600000).toISOString()):ST.month+'-01T08:00',end=ST.month===ftTimeToday_().slice(0,7)?stampInput(new Date(Date.now()+7200000).toISOString()):ST.month+'-01T10:00';
   const owner=data.canEdit?select('userId','Name',data.users.map(u=>[u.id,u.name]),data.users.some(u=>u.id===me().id)?me().id:data.users[0]?.id):input('Name','bookerName',me().name,'text','readonly')+'<input type="hidden" name="userId" value="'+E(me().id)+'">';
@@ -48,10 +51,12 @@ function ftVehicleRefresh(){ST.vehicleDay='';FT_CLARITY_CACHE.clear();page();}
 function ftVehicleOutcome(result){if(result.status==='CONFIRMED')ST.month=stampInput(result.start).slice(0,7);say(result.status==='CONFIRMED'?'Fahrzeug reserviert.':result.status==='CANCELLED'?'Reservierung storniert.':result.error||'Reservierungsstatus wird noch geprüft.',!['CONFIRMED','CANCELLED'].includes(result.status));ftVehicleRefresh();}
 action=async function(button){
  const act=button.dataset.act;
- if(act==='vehicleBlock'){
-  const blocked=button.dataset.blocked==='true',vehicle=ST.vehicleData.vehicles.find(v=>v.id===button.dataset.id);if(!vehicle)return;
-  const reason=blocked?prompt(vehicle.name+' sperren – Grund (optional):',''):'';if(reason===null)return;
-  button.disabled=true;try{await api('vehicleBlock',{companyId:firm().id,vehicleId:vehicle.id,blocked,reason});say(blocked?'Fahrzeug gesperrt. Bestehende Reservierungen bleiben erhalten.':'Fahrzeug wieder freigegeben.');ftVehicleRefresh();}catch(err){say(err.message,true);if(button.isConnected)button.disabled=false;}return;
+ if(act==='vehicleBlockClose'){document.getElementById('vehicleBlockDialog')?.remove();return;}
+ if(act==='vehicleBlock'||act==='vehicleBlockEdit'){
+  const vehicle=ST.vehicleData.vehicles.find(v=>v.id===button.dataset.id);if(!vehicle)return;
+  if(act==='vehicleBlockEdit'||button.dataset.blocked==='true'){ftVehicleBlockDialog(vehicle);return;}
+  if(!confirm('Diese Fahrzeugsperre aufheben?'))return;
+  button.disabled=true;try{await api('vehicleBlock',{companyId:firm().id,vehicleId:vehicle.id,blocked:false});say('Fahrzeug wieder freigegeben.');ftVehicleRefresh();}catch(err){say(err.message,true);if(button.isConnected)button.disabled=false;}return;
  }
  if(act==='vehicleRowAdd'){document.getElementById('vehicleConfigRows').insertAdjacentHTML('beforeend',ftVehicleRow());return;}
  if(act==='vehicleRowRemove'){button.closest('.vehicle-config-row').remove();return;}
@@ -69,11 +74,33 @@ action=async function(button){
  return VEH_ACTION(button);
 };
 submit=async function(form){
- const id=form.getAttribute('id');if(!['vehicleSetupForm','vehicleReserveForm'].includes(id))return VEH_SUBMIT(form);
- const button=form.querySelector('button[type="submit"]');button.disabled=true;
+ const id=form.getAttribute('id');if(!['vehicleSetupForm','vehicleReserveForm','vehicleBlockForm'].includes(id))return VEH_SUBMIT(form);
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;const blockError=form.querySelector('[data-vehicle-block-error]');if(blockError)blockError.textContent='';
  try{
-  if(id==='vehicleSetupForm'){const vehicles=[...form.querySelectorAll('.vehicle-config-row')].map(row=>({id:row.dataset.vehicleId,name:row.querySelector('[name="vehicleName"]').value.trim(),aliases:row.querySelector('[name="vehicleAliases"]').value.split('|').map(s=>s.trim()).filter(Boolean)})).filter(v=>v.name);await api('vehicleSetup',{companyId:firm().id,revision:Number(form.dataset.revision),calendarId:form.elements.calendarId.value,vehicles});say('Fahrzeuge und Kalender gespeichert.');ftVehicleRefresh();}
+  if(id==='vehicleBlockForm'){
+   if(!form.reportValidity())return;const p=fields(form);await api('vehicleBlock',{companyId:firm().id,vehicleId:form.dataset.vehicle,blocked:true,mode:p.mode,reason:p.reason,start:p.startDay+'T'+p.startTime,end:p.endDay+'T'+p.endTime});document.getElementById('vehicleBlockDialog')?.remove();say(p.mode==='period'?'Fahrzeugsperre für den Zeitraum gespeichert. Bestehende Reservierungen bleiben erhalten.':'Fahrzeug sofort gesperrt. Bestehende Reservierungen bleiben erhalten.');ftVehicleRefresh();
+  }else if(id==='vehicleSetupForm'){const vehicles=[...form.querySelectorAll('.vehicle-config-row')].map(row=>({id:row.dataset.vehicleId,name:row.querySelector('[name="vehicleName"]').value.trim(),aliases:row.querySelector('[name="vehicleAliases"]').value.split('|').map(s=>s.trim()).filter(Boolean)})).filter(v=>v.name);await api('vehicleSetup',{companyId:firm().id,revision:Number(form.dataset.revision),calendarId:form.elements.calendarId.value,vehicles});say('Fahrzeuge und Kalender gespeichert.');ftVehicleRefresh();}
   else ftVehicleOutcome(await api('vehicleReserve',ftVehiclePayload(form)));
- }catch(err){say(err.message,true);}finally{if(button.isConnected)button.disabled=false;}
+ }catch(err){if(blockError)blockError.textContent=err.message;else say(err.message,true);}finally{if(button.isConnected)button.disabled=false;}
 };
 document.addEventListener('change',event=>{if(event.target.name==='vehicleFilter')ftVehicleFilter();if(event.target.closest?.('#vehicleReserveForm')){const form=event.target.closest('form');if(event.target.name==='day'&&form.elements.endDay.value<form.elements.day.value)form.elements.endDay.value=form.elements.day.value;const result=document.getElementById('vehicleCheckResult');if(result)result.textContent='';}});
+
+function ftVehicleHasBlock(v){return v.blocked&&(!v.blockEnd||v.blockEnd>Date.now());}
+function ftVehicleBlockActive(v){return ftVehicleHasBlock(v)&&(!v.blockEnd||v.blockStart<=Date.now());}
+function ftVehicleBlockMode(form){const timed=form.elements.mode.value==='period';form.querySelector('.vehicle-period').hidden=!timed;for(const el of form.querySelectorAll('.vehicle-period input'))el.disabled=!timed;}
+function ftVehicleBlockDialog(v){
+ document.getElementById('vehicleBlockDialog')?.remove();const period=ftVehicleHasBlock(v)&&v.blockEnd,begin=stampInput(new Date(period?v.blockStart:Date.now()).toISOString()),end=stampInput(new Date(period?v.blockEnd:Date.now()+3600000).toISOString());
+ const dialog=document.createElement('dialog');dialog.id='vehicleBlockDialog';dialog.className='vehicle-block-dialog';dialog.setAttribute('aria-labelledby','vehicleBlockTitle');
+ dialog.innerHTML='<h2 id="vehicleBlockTitle">'+E(v.name)+' sperren</h2><form id="vehicleBlockForm" data-vehicle="'+E(v.id)+'">'+select('mode','Wann sperren?',[['immediate','Sofort sperren'],['period','Zeitraum festlegen']],period?'period':'immediate')+'<div class="vehicle-period"><fieldset><legend>Beginn der Sperre</legend><div class="vehicle-time-fields">'+input('Datum von','startDay',begin.slice(0,10),'date','required')+input('Uhrzeit von','startTime',begin.slice(11,16),'time','required')+'</div></fieldset><fieldset><legend>Ende der Sperre</legend><div class="vehicle-time-fields">'+input('Datum bis','endDay',end.slice(0,10),'date','required')+input('Uhrzeit bis','endTime',end.slice(11,16),'time','required')+'</div></fieldset></div>'+input('Sperrgrund (optional)','reason',v.blockReason||'','text','maxlength="200"')+'<p data-vehicle-block-error role="alert"></p><div class="actions"><button type="submit" class="btn primary">Sperre speichern</button><button type="button" class="btn" data-act="vehicleBlockClose">Abbrechen</button></div></form>';
+ document.body.append(dialog);ftVehicleBlockMode(dialog.querySelector('form'));if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+}
+document.addEventListener('change',event=>{const form=event.target.closest?.('#vehicleBlockForm');if(form&&event.target.name==='mode')ftVehicleBlockMode(form);});
+
+function ftVehicleScheduleBlocks(data){
+ clearTimeout(ST.vehicleBlockTimer);if(ST.tab!=='vehicles')return;
+ const now=Date.now(),next=data.vehicles.flatMap(v=>v.blocked?[v.blockStart,v.blockEnd]:[]).filter(t=>t>now).sort((a,b)=>a-b)[0];if(!next)return;
+ ST.vehicleBlockTimer=setTimeout(()=>{
+  if(ST.tab!=='vehicles'||ST.vehicleData!==data)return;
+  const holder=document.createElement('template');holder.innerHTML=ftVehicleBody(data);const cards=document.querySelector('.vehicle-cards'),updated=holder.content.querySelector('.vehicle-cards');if(cards&&updated)cards.replaceWith(updated);
+ },Math.min(2147483000,Math.max(1,next-now+30)));
+}

@@ -52,9 +52,18 @@ Sie sind von den Lohn-, Urlaubs- und Zeiterfassungsdaten getrennt.
 ## Fahrzeuge sperren
 
 Firmenadmin und Systemadmin können auf der Fahrzeugkarte „Fahrzeug sperren“
-wählen und einen optionalen Grund eingeben. „Freigeben“ hebt die Sperre auf.
-Gesperrte Fahrzeuge bleiben in der Übersicht sichtbar, fehlen aber in der
-Buchungsauswahl. Der Server prüft die Sperre beim Anlegen und erneut vor dem
+wählen. Die Abfrage bietet „Sofort sperren“ (bis zur manuellen Freigabe) oder
+„Zeitraum festlegen“ mit Datum und Uhrzeit für Beginn und Ende sowie optionalem
+Grund. „Freigeben“ hebt die Sperre auf, „Sperre ändern“ öffnet die Abfrage erneut.
+Je Fahrzeug wird eine Sperre gespeichert; eine Änderung ersetzt den bisherigen
+Zeitraum. Geplante und aktive Sperren stehen mit Zeitraum auf der Fahrzeugkarte.
+Die Prüfung erfolgt anhand der Reservierungsgrenzen, Beginn inklusive und Ende
+exklusive. Buchungen vor und nach einer zeitlichen Sperre sind möglich; jede
+Überlappung wird verhindert. Nach Ablauf ist das Fahrzeug automatisch wieder
+buchbar. Dazu ist kein Cronlauf erforderlich. Bereits geöffnete Fahrzeugkarten
+werden an den Sperrgrenzen aktualisiert, ohne das Buchungsformular neu aufzubauen.
+Sofort gesperrte Fahrzeuge fehlen in der Buchungsauswahl; bei zeitlichen Sperren
+bleibt die Auswahl für Buchungen außerhalb des gesperrten Zeitraums möglich. Der Server prüft die Sperre beim Anlegen und erneut vor dem
 Google-Schreibzugriff sowie vor der Bestätigung. Kommt die Sperre während des
 Eintragens hinzu, wird nur die noch unbestätigte eigene Buchung zurückgenommen.
 Bestehende bestätigte Reservierungen bleiben erhalten und können wie bisher
