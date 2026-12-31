@@ -321,3 +321,11 @@ test('company calendar panels hide the connected email while the personal accoun
   await x.view('profile');panel=x.w.document.getElementById('mgCalendarAccountPersonal');assert.match(panel.textContent,/michael-private@example.test/);assert.match(panel.textContent,/Google-Konto/);assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
+
+test('task creators can revoke and see the cancelled archive while employees lose all editing controls',async()=>{
+ const x=await ui('a');try{
+  await x.view('messages');assert.ok(x.w.document.querySelector('[data-act="ui:taskRevoke"][data-id="open"]'));await x.click('[data-act="ui:taskRevoke"][data-id="open"]');assert.equal(record(x.env,'CommThreads','open').status,'CANCELLED');
+  assert.equal(x.w.eval('ST.uiTaskFilter'),'CANCELLED');assert.ok(x.w.document.querySelector('[data-task="open"][data-state="CANCELLED"]'));assert.equal(x.w.document.querySelector('[data-task="open"] #uiTaskEditForm'),null);
+  x.w.eval("ST.token='1'.repeat(64);ST.h=null;ST.uiTaskFilter='CANCELLED'");await x.view('messages');const task=x.w.document.querySelector('[data-task="open"]');assert.ok(task);assert.match(task.textContent,/widerrufen/);assert.equal(task.querySelector('form'),null);assert.equal(task.querySelector('[data-act="commAccept"]'),null);assert.equal(task.querySelector('[data-act="ui:taskRevoke"]'),null);assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});

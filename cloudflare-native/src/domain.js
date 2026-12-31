@@ -30,7 +30,7 @@ function ft_tasksCreate_(actor,p){
  return {threads,created:threads.length,delivery:'QUEUED_IF_CONFIGURED'};
 }
 function ft_commTaskStatus_(actor,p){
- const t=ft_commThread_(actor,p.threadId),returned=t.status==='RETURNED';
+ const t=ft_commThread_(actor,p.threadId),returned=t.status==='RETURNED';if(t.status==='CANCELLED')throw Error('Diese Aufgabe wurde widerrufen und kann nicht mehr bearbeitet werden.');
  if(returned&&p.status==='ACCEPTED'){t.status='OPEN';ft_absenceSave_('CommThreads',FT_COMM_THREAD_COLS_,t);}
  const returning=['OPEN','RETURNED'].includes(String(p.status));
  const result=ft_legacy_commTaskStatus_(actor,{...p,status:returning?'OPEN':p.status});
@@ -125,6 +125,8 @@ function ft_api(token,action,p){
  if(action==='pdfVector')return ft_pdfVector_(actor,p);
  if(action==='summaryPdf')return ft_summaryPdf_(actor,p);
  if(action==='breakReview')return ft_breakReview_(actor,p);
+ if(action==='taskRevoke'){const result=ft_lock_(()=>ft_taskRevoke_(actor,p));ft_personalCalendarSync_(actor,ft_company_(actor,result.thread.companyId));return result;}
+ if(action==='commReply'&&ft_commThread_(actor,p.threadId).status==='CANCELLED')throw Error('Diese Aufgabe wurde widerrufen.');
  if(action==='taskUpdate'){const result=ft_taskUpdate_(actor,p);ft_personalCalendarSync_(actor,ft_company_(actor,p.companyId||actor.companyId));return result;}
  if(action==='tasksCreate'){const result=ft_lock_(()=>ft_tasksCreate_(actor,p));ft_personalCalendarSync_(actor,ft_company_(actor,p.companyId||actor.companyId));return result;}
  const result=ft_legacy_api(token,action,p);
@@ -185,7 +187,7 @@ function ft_breakReview_(actor,p){
 }
 function ft_taskUpdate_(actor,p){
  ft_allowed_(actor,['SYSADMIN','ADMIN']);const t=ft_commThread_(actor,p.threadId);if(t.createdBy!==actor.id)throw Error('Nur der Auftraggeber kann die Aufgabe ändern.');
- const c=ft_company_(actor,t.companyId),before=ft_publicRow_(t);
+ if(t.status==='CANCELLED')throw Error('Diese Aufgabe wurde widerrufen.');const c=ft_company_(actor,t.companyId),before=ft_publicRow_(t);
  if(p.dueDate!==undefined){if(p.dueDate)ft_date_(String(p.dueDate));t.dueDate=String(p.dueDate||'');}
  if(p.title!==undefined){const title=ft_str_(p.title,120);if(title.length<3)throw Error('Titel ist zu kurz.');t.titleEncoded=ft_commEncode_(title);}
  if(p.body!==undefined){const body=ft_str_(p.body,3000);if(!body)throw Error('Beschreibung fehlt.');t.bodyEncoded=ft_commEncode_(body);}
@@ -205,7 +207,7 @@ function ft_personalCalendarSync_(actor,company){
    const u=users.find(x=>x.id===s.userId),mainId=parts.length?s.calendarEventId:shift.eventId;if(!u||!mainId)continue;
    add(u,parts.length?'SEGMENT':'SHIFT',s.id,{summary:'Bereitschaft – '+u.name,start:{dateTime:new Date(s.start).toISOString(),timeZone:FT_TZ},end:{dateTime:new Date(s.end).toISOString(),timeZone:FT_TZ},description:'Bereitschaft laut FireTime Pro. '+ft_clientUrl_(company),reminders:{useDefault:false,overrides:[{method:'popup',minutes:1440}]}});
   }}
- for(const task of ft_commThreads_().filter(t=>t.companyId===company.id&&t.dueDate&&t.status!=='CLOSED')){
+ for(const task of ft_commThreads_().filter(t=>t.companyId===company.id&&t.dueDate&&!['CLOSED','CANCELLED'].includes(t.status))){
   const u=users.find(x=>x.id===task.recipientId);if(!u)continue;
   const day=ft_date_(task.dueDate),next=new Date(day);next.setDate(next.getDate()+1);
   const status={OPEN:'Neu',ACCEPTED:'Angenommen',DONE:'Erledigt – Kontrolle offen',RETURNED:'Zurückgesendet'}[task.status]||task.status;
@@ -213,7 +215,7 @@ function ft_personalCalendarSync_(actor,company){
  }
  let queued=0;
  for(const old of all.slice().sort((a,b)=>b.__row-a.__row))if(!desired.has(old.id)||desired.get(old.id).calendarId!==old.calendarId||(desired.get(old.id).connectionKey!==(old.connectionKey||'calendar:'+company.id))){
-  runtime.enqueue('calendar',{companyId:company.id,userId:old.userId,connectionKey:old.connectionKey||'calendar:'+company.id,calendarId:old.calendarId,eventId:old.eventId,delete:true,mirrorId:old.id,mirrorHash:old.sourceHash});
+  runtime.enqueue('calendar',{companyId:company.id,userId:old.userId,connectionKey:old.connectionKey||'calendar:'+company.id,calendarId:old.calendarId,eventId:old.eventId,delete:true,sourceType:old.sourceType,sourceId:old.sourceId,mirrorId:old.id,mirrorHash:old.sourceHash});
   ft_absenceSheet_('CalendarMirrors',cols,false).deleteRow(old.__row);queued++;
  }
  // Reload after deletions: legacy row indices may have moved.
@@ -261,4 +263,13 @@ function ft_pilotProvision_(){
  const existing=ft_get_('Users').find(u=>String(u.email).toLowerCase()===email);
  if(existing){if(existing.companyId!==company.id||existing.role!=='ADMIN')throw Error('Pilot-Admin-Adresse ist bereits anders zugeordnet.');if(existing.status==='INVITED'&&!ft_get_('Invites').some(i=>i.userId===existing.id))ft_invite_(actor,existing);return {existing:true};}
  return ft_userCreate_(actor,{companyId:company.id,role:'ADMIN',name:runtime.env.PILOT_ADMIN_NAME||'Firmenadministration',email,monthlyHours:0,hourlyRate:0,leaveBalance:0,leaveEntitlement:0,openingHours:0,startDate:'2027-01-01',hoursStartMonth:'2027-01'});
+}
+
+function ft_taskRevoke_(actor,p){
+ ft_allowed_(actor,['SYSADMIN','ADMIN']);const t=ft_commThread_(actor,p.threadId);if(t.kind!=='TASK'||t.createdBy!==actor.id)throw Error('Nur der Aufgabenersteller kann diese Aufgabe widerrufen.');
+ if(t.status==='CANCELLED')return {thread:ft_commPublic_(t),changed:false};
+ if(t.status==='CLOSED')throw Error('Diese Aufgabe ist bereits abgeschlossen.');
+ const before=ft_publicRow_(t),at=ft_commNextUpdateTime_(t);t.status='CANCELLED';t.updatedAt=at;ft_absenceSave_('CommThreads',FT_COMM_THREAD_COLS_,t);
+ ft_absenceAdd_('CommReplies',FT_COMM_REPLY_COLS_,{id:ft_uuid_(),companyId:t.companyId,threadId:t.id,authorId:actor.id,bodyEncoded:ft_commEncode_('Aufgabe vom Auftraggeber widerrufen.'),createdAt:at,attachmentId:''});ft_commRead_(actor,t);ft_audit_(actor,'TASK_REVOKE','CommThreads',t.id,before,ft_publicRow_(t));
+ return {thread:ft_commPublic_(t),changed:true};
 }

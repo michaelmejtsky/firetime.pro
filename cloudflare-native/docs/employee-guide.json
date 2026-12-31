@@ -482,6 +482,10 @@
             [
               "Abgeschlossen · neutral",
               "Vom Firmenadmin abgeschlossen; unter „Abgeschlossene Aufgaben“ nachlesen."
+            ],
+            [
+              "Widerrufen",
+              "Vom Aufgabenersteller zurückgenommen. Du musst die Aufgabe nicht mehr bearbeiten. Der Fristtermin wird aus deinem Kalender entfernt."
             ]
           ]
         },
@@ -496,6 +500,10 @@
         {
           "type": "p",
           "text": "Für das Erledigungsfoto werden JPG und PNG verwendet. Bei einer Rückfrage kannst du auch ein PDF anhängen. Die Dateigrenze beträgt 10 MB je Anhang. „Erledigt“ meldest du selbst; „Abgeschlossen“ setzt der Firmenadmin nach der Kontrolle."
+        },
+        {
+          "type": "p",
+          "text": "Der Aufgabenersteller kann eine aktive Aufgabe über <b>Aufgabe widerrufen</b> zurücknehmen. Du findest sie anschließend im Reiter <b>Widerrufen</b>. Verlauf und Nachweise bleiben lesbar. Die Aufgabe kann dort nicht mehr bearbeitet werden. Im Detail steht, ob Google die Entfernung des Fristtermins bestätigt hat oder noch eine Übertragung bzw. ein Fehler offen ist."
         }
       ],
       "shortTitle": "Aufgaben"

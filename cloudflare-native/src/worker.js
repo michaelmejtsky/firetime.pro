@@ -71,6 +71,11 @@ export async function execute(env,input,requestId='',requestOrigin=''){
    try{await commit(env,snapshot,runtime,{failure:true});}catch(conflict){if(conflict instanceof Conflict&&attempt<2)continue;throw conflict;}
    throw err;
   }
+  if(input.type==='api'&&input.action==='commList'){
+   const revoked=(value.threads||[]).filter(t=>t.status==='CANCELLED');
+   const allJobs=revoked.length?(await statement(env.DB,"SELECT status,error,json_extract(payload,'$.sourceId') task_id FROM outbox WHERE kind='calendar' AND json_extract(payload,'$.companyId')=? AND json_extract(payload,'$.sourceType')='TASK' AND json_extract(payload,'$.sourceId') IN (SELECT value FROM json_each(?)) AND json_extract(payload,'$.delete')=1 ORDER BY rowid DESC",revoked[0].companyId,JSON.stringify(revoked.map(t=>t.id))).all()).results:[];
+   for(const thread of revoked){const jobs=allJobs.filter(j=>j.task_id===thread.id);thread.calendarRemoval=!jobs.length?{status:'NOT_REQUIRED'}:jobs.some(j=>j.status==='ERROR')?{status:'ERROR',error:jobs.find(j=>j.status==='ERROR').error}:jobs.every(j=>j.status==='SENT')?{status:'SENT'}:{status:'PENDING',error:jobs.find(j=>j.error)?.error||''};}
+  }
   // Persist queued external effects truthfully; never label queue acceptance as delivery.
   const calendarJobIds=[...runtime.jobs.values()].filter(j=>j.kind==='calendar').map(j=>j.id);
   if(runtime.calendarChanges.size||calendarJobIds.length){

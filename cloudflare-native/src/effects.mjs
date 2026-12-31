@@ -46,12 +46,16 @@ async function deliverCalendar(env,job){
  if(env.CALENDAR_ENABLED!=='true')throw Error('Kalenderzustellung deaktiviert.');
  const key=env.CALENDAR_AUTH==='oauth'?validateCalendarJobKey(job):'';
  const request=(path,options)=>env.CALENDAR_AUTH==='oauth'?calendarOAuthFetch(env,key,path,options):google(env,path,options);
+ const mirror=async()=>{if(!job.mirrorId)return null;const r=await statement(env.DB,"SELECT data FROM records WHERE table_name='CalendarMirrors' AND record_id=? AND company_id=? AND user_id=?",job.mirrorId,job.companyId,job.userId).first();return r?JSON.parse(r.data):null;};
+ if(job.mirrorId&&!job.delete){const live=await mirror();if(!live||live.calendarId!==job.calendarId||live.eventId!==job.eventId||live.sourceHash!==job.mirrorHash)return;}
  const base='calendars/'+encodeURIComponent(job.calendarId)+'/events';
  const options=job.delete?{method:'DELETE'}:job.create?{method:'POST',body:JSON.stringify({...job.data,id:job.eventId})}:{method:'PATCH',body:JSON.stringify(job.data)};
  const response=await request((job.create?base:eventPath(job.calendarId,job.eventId))+'?sendUpdates=all',options);
  if(job.delete&&[404,410].includes(response.status))return;
- if(job.create&&response.status===409){const patch=await request(eventPath(job.calendarId,job.eventId)+'?sendUpdates=all',{method:'PATCH',body:JSON.stringify(job.data)});if(!patch.ok)throw Error('Kalenderaktualisierung HTTP '+patch.status);return;}
+ if(job.create&&response.status===409){const patch=await request(eventPath(job.calendarId,job.eventId)+'?sendUpdates=all',{method:'PATCH',body:JSON.stringify(job.data)});if(!patch.ok)throw Error('Kalenderaktualisierung HTTP '+patch.status);}
+ else
  if(!response.ok)throw Error('Kalenderzustellung HTTP '+response.status);
+ if(job.mirrorId&&!job.delete){const live=await mirror();if(!live||live.calendarId!==job.calendarId||live.eventId!==job.eventId){const cleanup=await request(eventPath(job.calendarId,job.eventId)+'?sendUpdates=all',{method:'DELETE'});if(!cleanup.ok&&![404,410].includes(cleanup.status))throw Error('Zurücknahme des Kalendereintrags HTTP '+cleanup.status);}}
 }
 async function markNotification(db,id,status,error){
  if(!id)return [];
@@ -62,10 +66,11 @@ export async function drainOutbox(env,{jobIds=[]}={}){
  const targeted=jobIds.length>0,calendarOnly=env.AUTOMATION_ENABLED!=='true'&&!targeted;
  if(env.CALENDAR_AUTH==='oauth'&&(env.WRITE_ENABLED!=='true'||env.CUTOVER_CONFIRMED!=='true'))return {processed:0};
  if(env.MIGRATION_MODE!=='production'||(calendarOnly&&env.CALENDAR_ENABLED!=='true'))return {processed:0};
- const now=Date.now(),selection=targeted?' AND current.id IN ('+jobIds.map(()=>'?').join(',')+')':'',due=(await statement(env.DB,"SELECT current.* FROM outbox current WHERE (((current.status='QUEUED' OR current.status='RETRY') AND current.available_at<=?) OR (current.status='RUNNING' AND current.lease_until<?)) AND (current.kind<>'calendar' OR NOT EXISTS (SELECT 1 FROM outbox previous WHERE previous.kind='calendar' AND previous.rowid<current.rowid AND previous.status<>'SENT' AND json_extract(previous.payload,'$.calendarId')=json_extract(current.payload,'$.calendarId') AND json_extract(previous.payload,'$.eventId')=json_extract(current.payload,'$.eventId'))) AND (?=0 OR current.kind='calendar')"+selection+" ORDER BY current.rowid LIMIT 8",now,now,calendarOnly?1:0,...jobIds).all()).results;
+ const now=Date.now(),selection=targeted?' AND current.id IN ('+jobIds.map(()=>'?').join(',')+')':'',due=(await statement(env.DB,"SELECT current.* FROM outbox current WHERE (((current.status='QUEUED' OR current.status='RETRY') AND current.available_at<=?) OR (current.status='RUNNING' AND current.lease_until<?)) AND (current.kind<>'calendar' OR NOT EXISTS (SELECT 1 FROM outbox previous WHERE previous.kind='calendar' AND previous.rowid<current.rowid AND previous.status NOT IN ('SENT','CANCELLED') AND NOT (coalesce(json_extract(current.payload,'$.delete'),0)=1 AND previous.status IN ('QUEUED','RETRY','ERROR')) AND json_extract(previous.payload,'$.calendarId')=json_extract(current.payload,'$.calendarId') AND json_extract(previous.payload,'$.eventId')=json_extract(current.payload,'$.eventId'))) AND (?=0 OR current.kind='calendar')"+selection+" ORDER BY current.rowid LIMIT 8",now,now,calendarOnly?1:0,...jobIds).all()).results;
  const results=await Promise.all(due.map(async job=>{
-  const claimed=await statement(env.DB,"UPDATE outbox SET status='RUNNING',lease_until=?,attempts=attempts+1 WHERE id=? AND (status IN ('QUEUED','RETRY') OR (status='RUNNING' AND lease_until<?)) RETURNING id",now+120000,job.id,now).first();if(!claimed)return false;
-  const payload=JSON.parse(job.payload);let gone=[];
+  const payload=JSON.parse(job.payload),exclusive=job.kind==='calendar'?" AND NOT EXISTS(SELECT 1 FROM outbox running WHERE running.id<>? AND running.kind='calendar' AND running.status='RUNNING' AND running.lease_until>? AND json_extract(running.payload,'$.calendarId')=? AND json_extract(running.payload,'$.eventId')=?)":'';
+  const claimed=await statement(env.DB,"UPDATE outbox SET status='RUNNING',lease_until=?,attempts=attempts+1 WHERE id=? AND (status IN ('QUEUED','RETRY') OR (status='RUNNING' AND lease_until<?))"+exclusive+" RETURNING id",now+120000,job.id,now,...(exclusive?[job.id,now,payload.calendarId,payload.eventId]:[])).first();if(!claimed)return false;
+  let gone=[];
   try{
    if(job.kind==='mail'){
     if(env.MAIL_ENABLED!=='true'||!(env.MAIL_PROVIDER==='gmail'?env.GMAIL_READY==='true':env.MAIL_API_KEY&&env.MAIL_FROM))throw Error('E-Mail-Zustellung deaktiviert.');

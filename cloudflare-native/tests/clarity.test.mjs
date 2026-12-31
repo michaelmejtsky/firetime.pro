@@ -109,12 +109,12 @@ test('calendar REST retries update a duplicate create and late delivery cannot m
  const env=testEnv(),key=generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'pem'});
  Object.assign(env,{MIGRATION_MODE:'production',AUTOMATION_ENABLED:'true',CALENDAR_ENABLED:'true',GOOGLE_CALENDAR_SERVICE_ACCOUNT:JSON.stringify({client_email:'synthetic@example.test',private_key:key})});
  seed(env,'CalendarMirrors',{id:'mirror',companyId:'c1',userId:'u1',calendarId:'new@example.test',eventId:'new-event',sourceHash:'same-hash',status:'QUEUED'});
- const payload={calendarId:'old@example.test',eventId:'old-event',create:true,data:{summary:'Test'},mirrorId:'mirror',mirrorHash:'same-hash'};
+ const payload={companyId:'c1',userId:'u1',calendarId:'old@example.test',eventId:'old-event',create:true,data:{summary:'Test'},mirrorId:'mirror',mirrorHash:'same-hash'};
  env.DB.sqlite.prepare("INSERT INTO outbox(id,kind,payload,created_at) VALUES(?,?,?,?)").run('calendar-old','calendar',JSON.stringify(payload),'2026-11-22T10:00:00Z');
  const requests=[],original=globalThis.fetch;globalThis.fetch=async(url,options={})=>{requests.push({url,method:options.method});if(String(url).includes('oauth2'))return new Response(JSON.stringify({access_token:'synthetic',expires_in:3600}));return new Response('{}',{status:options.method==='POST'?409:200});};
- try{assert.equal((await drainOutbox(env)).processed,1);assert.equal(record(env,'CalendarMirrors','mirror').status,'QUEUED');
+ try{assert.equal((await drainOutbox(env)).processed,1);assert.equal(record(env,'CalendarMirrors','mirror').status,'QUEUED');assert.equal(requests.length,0);
   env.DB.sqlite.prepare("INSERT INTO outbox(id,kind,payload,created_at) VALUES(?,?,?,?)").run('calendar-new','calendar',JSON.stringify({...payload,calendarId:'new@example.test',eventId:'new-event'}),'2026-11-22T10:00:01Z');
-  assert.equal((await drainOutbox(env)).processed,1);assert.equal(record(env,'CalendarMirrors','mirror').status,'SENT');assert.equal(requests.filter(r=>r.method==='PATCH').length,2);
+  assert.equal((await drainOutbox(env)).processed,1);assert.equal(record(env,'CalendarMirrors','mirror').status,'SENT');assert.equal(requests.filter(r=>r.method==='PATCH').length,1);
  }finally{globalThis.fetch=original;}
 });
 
