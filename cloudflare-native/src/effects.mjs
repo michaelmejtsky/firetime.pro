@@ -51,7 +51,7 @@ async function deliverCalendar(env,job){
  const base='calendars/'+encodeURIComponent(job.calendarId)+'/events';
  const options=job.delete?{method:'DELETE'}:job.create?{method:'POST',body:JSON.stringify({...job.data,id:job.eventId})}:{method:'PATCH',body:JSON.stringify(job.data)};
  const response=await request((job.create?base:eventPath(job.calendarId,job.eventId))+'?sendUpdates=all',options);
- if(job.delete&&[404,410].includes(response.status))return;
+ if(job.delete&&[404,410].includes(response.status)){if(env.CALENDAR_AUTH==='oauth')await writableCalendar(env,key,job.calendarId);return;}
  if(job.create&&response.status===409){const patch=await request(eventPath(job.calendarId,job.eventId)+'?sendUpdates=all',{method:'PATCH',body:JSON.stringify(job.data)});if(!patch.ok)throw Error('Kalenderaktualisierung HTTP '+patch.status);}
  else
  if(!response.ok)throw Error('Kalenderzustellung HTTP '+response.status);
