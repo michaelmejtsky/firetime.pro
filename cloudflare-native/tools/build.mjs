@@ -16,7 +16,7 @@ for(const [table,identifier] of Object.entries(extra)){
 }
 const schemas=vm.runInNewContext(source+';({...FT_HEADERS,'+Object.entries(extra).map(([k,v])=>JSON.stringify(k)+':'+v).join(',')+'})');
 schemas.QualificationTypes=['id','companyId','name','updatedBy','updatedAt'];
-schemas.EmployeeQualifications=['id','companyId','userId','qualificationId','held','updatedBy','updatedAt'];
+schemas.EmployeeQualifications=['id','companyId','userId','qualificationId','held','lastTraining','updatedBy','updatedAt'];
 schemas.FirePassRecords=['id','companyId','userId','lastTraining','updatedBy','updatedAt'];
 schemas.EmployeePreferences=['id','companyId','userId','leaveHoursPerDay','calendarId','calendarConnectionKey','updatedBy','updatedAt'];
 schemas.ActivityBreakPolicies=['id','companyId','userId','activityId','mode','confirmed','minutes','reviewedBy','reviewedAt','reviewNote','updatedBy','updatedAt'];

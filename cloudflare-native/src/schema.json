@@ -453,6 +453,7 @@
     "userId",
     "qualificationId",
     "held",
+    "lastTraining",
     "updatedBy",
     "updatedAt"
   ],

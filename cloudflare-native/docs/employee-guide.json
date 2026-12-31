@@ -1,7 +1,7 @@
 {
   "title": "FireTime Pro",
   "subtitle": "Bedienungsanleitung für Mitarbeiter",
-  "date": "29.12.2026",
+  "date": "31.12.2026",
   "url": "https://firetime-pro-neu.firetime-pro.workers.dev/",
   "chapters": [
     {
@@ -678,7 +678,7 @@
     },
     {
       "id": "ausbildungen",
-      "title": "Ausbildungen prüfen und Fehler klären",
+      "title": "Ausbildungen und Fristen prüfen",
       "path": "Mehr → Mein Konto → Ausbildungen & Brandschutzpass",
       "blocks": [
         {
@@ -712,12 +712,34 @@
         },
         {
           "type": "p",
-          "text": "Ab 18 Monaten vor Ablauf wird eine Erinnerung an dich und die Firmenadmins vorgemerkt. Nach einer absolvierten Weiterbildung muss der Firmenadmin das neue Datum eintragen. Das Anhaken eines BMA- oder Sprinklerkurses ersetzt dieses Datum nicht."
+          "text": "Beim Brandschutzpass wird ab 18 Monaten vor Ablauf eine Erinnerung an dich und die Firmenadmins vorgemerkt. Nach einer absolvierten Weiterbildung trägt der Firmenadmin das neue Datum ein."
         },
         {
           "type": "h",
-          "text": "Wenn etwas nicht klappt"
+          "text": "Feuerlöscher- und RWA-Fachkundige"
         },
+        {
+          "type": "p",
+          "text": "Für <b>Fachkundiger Feuerlöscher ÖNORM F 1053</b>, <b>Fachkundiger Feuerlöscher ÖNORM F 1056</b> und <b>Fachkundiger Rauchwärmeabzugsanlage</b> führt FireTime jeweils eine eigene Frist: fünf Jahre ab letzter Weiterbildung, mit Erinnerung ein Jahr vor Ablauf, also nach vier Jahren."
+        },
+        {
+          "type": "p",
+          "text": "Unter jeder dieser Ausbildungen siehst du die letzte Weiterbildung, das Ablaufdatum und den Beginn der Erinnerung. Fehlt das Datum, steht dort „Noch kein Datum“. Gib den Weiterbildungsnachweis an deinen Firmenadmin weiter; er trägt das Datum unter <b>Mitarbeiter → Qualifikationen &amp; Brandschutzpass</b> ein. Ein Häkchen allein bestätigt kein aktuelles Weiterbildungsdatum."
+        },
+        {
+          "type": "box",
+          "title": "Nach einer Weiterbildung",
+          "text": "Kontrolliere, ob bei der richtigen Ausbildung das neue Datum eingetragen ist. Die Frist wird daraus neu berechnet. Die Seminare „Technik Seminar BMA“, „Technik Seminar Sprinkler“ und „Technik Seminar RWA“ werden getrennt von den Fachkundigen-Ausbildungen geführt."
+        }
+      ],
+      "shortTitle": "Ausbildungen & Fristen"
+    },
+    {
+      "id": "fehler",
+      "title": "Fehler melden und Unterstützung bekommen",
+      "shortTitle": "Fehler & Unterstützung",
+      "path": "Bei Fehlermeldungen",
+      "blocks": [
         {
           "type": "table",
           "headers": [
@@ -747,8 +769,7 @@
           "type": "p",
           "text": "Bei einer Fehlermeldung schicke dem Firmenadmin den betroffenen Monat, den Menüpunkt und einen Screenshot der Meldung. So lässt sich der Eintrag gezielt prüfen."
         }
-      ],
-      "shortTitle": "Ausbildungen & Fehler klären"
+      ]
     }
   ]
 }
