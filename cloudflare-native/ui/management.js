@@ -8,11 +8,11 @@ function mgCalendarConnection(kind,user,suffix){
  const p={companyId:firm().id,kind,userId:user?.id||''};
  return uiRemote('calendarAccountStatus',p,status=>{
   if(!status.configured)return '<p class="ui-note">Die Kalenderverbindung wird vom FireTime-Systemadmin eingerichtet.</p>';
-  let html=uiKpis([['Google-Konto',status.email||'Noch nicht verbunden'],['Verbindung',status.connected?'Verbunden':'Noch nicht verbunden']]);
+  let html=kind==='personal'?uiKpis([['Google-Konto',status.email||'Noch nicht verbunden'],['Verbindung',status.connected?'Verbunden':'Noch nicht verbunden']]):uiKpis([['Verbindung',status.connected?'Mit Admin-Konto verbunden':'Noch nicht verbunden']]);
   if(status.connected)html+=uiRemote('calendarList',p,r=>mgCalendarForm(kind,user,suffix,r.calendars),'mgCalendarList'+suffix);
   else html+=input(user?'Persönliche Kalender-ID':'Hauptkalender-ID für Bereitschaftsdienste','unconnectedCalendarId',user?.calendarId||(!user?firm().calendarId:'')||'','text','readonly');
   if(user)html+='<div id="mgCalendarDelivery'+suffix+'" role="status">'+mgCalendarDelivery(status.taskDelivery)+'</div><button type="button" class="btn" data-act="calendarDeliveryStatus" data-kind="'+kind+'" data-user="'+E(user.id)+'" data-output="mgCalendarDelivery'+suffix+'">Aufgaben-Kalender prüfen</button>';
-  html+='<div class="actions">'+uiButton(status.connected?'Google-Zugriff erneuern':'Google Kalender verbinden','calendarConnect',kind)+'</div>';
+  html+='<div class="actions">'+uiButton(kind==='personal'?(status.connected?'Google-Zugriff erneuern':'Google Kalender verbinden'):(status.connected?'Admin-Zugriff erneuern':'Admin-Konto verbinden'),'calendarConnect',kind)+'</div>';
   if(me().role==='SYSADMIN'&&suffix==='Company')html+=uiFold('Zentrale Google-Einrichtung','<code class="management-address">'+E(status.callbackUrl)+'</code>');
   return html;
  },'mgCalendarAccount'+suffix);

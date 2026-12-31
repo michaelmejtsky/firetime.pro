@@ -309,3 +309,15 @@ test('personal calendar status explains a missing selection and exposes actual t
   await x.click('[data-act="calendarDeliveryStatus"]');assert.match(panel.textContent,/HTTP 403/);assert.doesNotMatch(panel.textContent,/von Google bestätigt/);assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
+
+test('company calendar panels hide the connected email while the personal account retains its own Google identity',async()=>{
+ const x=await ui('a');try{
+  const connected={configured:true,connected:true,email:'michael-private@example.test',taskDelivery:null};
+  x.w.eval('FT_CLARITY_CACHE.set(uiCacheKey("calendarAccountStatus",{companyId:"c1",kind:"company",userId:""}),{at:Date.now(),value:'+JSON.stringify(connected)+'})');
+  await x.view('settings');let panel=x.w.document.getElementById('mgCalendarAccountCompany');assert.ok(panel);assert.match(panel.textContent,/Mit Admin-Konto verbunden/);assert.doesNotMatch(panel.textContent,/michael-private@example.test/);assert.doesNotMatch(panel.textContent,/Google-Konto/);
+  x.w.eval('FT_CLARITY_CACHE.set(uiCacheKey("calendarAccountStatus",{companyId:"c1",kind:"company",userId:"u1"}),{at:Date.now(),value:'+JSON.stringify(connected)+'})');
+  await x.view('staff');await x.click('[data-act="calendarStaffPick"][data-id="u1"]');panel=x.w.document.getElementById('mgCalendarAccountStaff');assert.match(panel.textContent,/Mit Admin-Konto verbunden/);assert.doesNotMatch(panel.textContent,/michael-private@example.test/);
+  x.w.eval('FT_CLARITY_CACHE.set(uiCacheKey("calendarAccountStatus",{companyId:"c1",kind:"personal",userId:"a1"}),{at:Date.now(),value:'+JSON.stringify(connected)+'})');
+  await x.view('profile');panel=x.w.document.getElementById('mgCalendarAccountPersonal');assert.match(panel.textContent,/michael-private@example.test/);assert.match(panel.textContent,/Google-Konto/);assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});
