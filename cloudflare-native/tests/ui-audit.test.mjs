@@ -329,3 +329,14 @@ test('task creators can revoke and see the cancelled archive while employees los
   x.w.eval("ST.token='1'.repeat(64);ST.h=null;ST.uiTaskFilter='CANCELLED'");await x.view('messages');const task=x.w.document.querySelector('[data-task="open"]');assert.ok(task);assert.match(task.textContent,/widerrufen/);assert.equal(task.querySelector('form'),null);assert.equal(task.querySelector('[data-act="commAccept"]'),null);assert.equal(task.querySelector('[data-act="ui:taskRevoke"]'),null);assert.deepEqual(x.errors,[]);
  }finally{x.close();}
 });
+
+test('admin can block, unblock and delete access from the employee row without losing historical records',async()=>{
+ const x=await ui('a');try{
+  await x.view('staff');assert.ok(x.w.document.querySelector('[data-act="userAccess"][data-id="u1"][data-operation="block"]'));
+  assert.ok(!x.w.document.querySelector('[data-act="userAccess"][data-id="a1"]'));
+  await x.click('[data-act="userAccess"][data-id="u1"][data-operation="block"]');assert.equal(record(x.env,'Users','u1').status,'DISABLED');
+  await x.click('[data-act="userAccess"][data-id="u1"][data-operation="unblock"]');assert.equal(record(x.env,'Users','u1').status,'ACTIVE');
+  await x.click('[data-act="userAccess"][data-id="u1"][data-operation="delete"]');assert.equal(record(x.env,'Users','u1').status,'DELETED');
+  assert.ok(!x.w.document.querySelector('[data-act="editStaff"][data-id="u1"]'));assert.match(x.w.document.querySelector('#content').textContent,/Zugang gelöscht/);assert.deepEqual(x.errors,[]);
+ }finally{x.close();}
+});

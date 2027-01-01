@@ -47,6 +47,7 @@
     "CalendarMirrors"
   ],
   "actions": [
+    "userAccess",
     "taskRevoke",
     "vehicleState",
     "vehicleCheck",

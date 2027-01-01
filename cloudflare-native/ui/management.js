@@ -31,6 +31,13 @@ staff=function(){
   name?.insertAdjacentHTML('afterend',input('Anmelde-E-Mail','email',user.email,'email','required maxlength="200" autocomplete="off"'));
  }
  if(has('CALENDAR'))for(const button of template.content.querySelectorAll('[data-act="editStaff"]'))button.insertAdjacentHTML('afterend','<button type="button" class="btn" data-act="calendarStaffPick" data-id="'+E(button.dataset.id)+'">Kalender</button>');
+ for(const button of template.content.querySelectorAll('[data-act="editStaff"]')){
+  const u=myUsers().find(x=>x.id===button.dataset.id);if(!u)continue;
+  if(u.status==='DELETED'){const row=button.closest('tr');if(row){row.querySelector('td:last-child').innerHTML='Zugang gelöscht · Nachweise bleiben erhalten';for(const td of row.querySelectorAll('td'))if(td.textContent==='DELETED')td.textContent='Zugang gelöscht';}continue;}
+  if(u.id===me().id||u.role==='SYSADMIN')continue;
+  button.insertAdjacentHTML('afterend','<button type="button" class="btn" data-act="userAccess" data-operation="'+(u.status==='DISABLED'?'unblock':'block')+'" data-id="'+E(u.id)+'">'+(u.status==='DISABLED'?'Freigeben':'Sperren')+'</button><button type="button" class="btn" data-act="userAccess" data-operation="delete" data-id="'+E(u.id)+'">Benutzer löschen</button>');
+  if(u.status==='DISABLED')for(const el of button.closest('tr')?.querySelectorAll('[data-act="invite"],[data-act="staffPasswordReset"]')||[])el.remove();
+ }
  const picked=myUsers().find(u=>u.id===(ST.uiCalendarStaff||ST.edit));
  if(picked&&has('CALENDAR')){
   const panel='<h2>Persönlicher Bereitschaftskalender · '+E(picked.name)+'</h2>'+mgCalendarConnection('company',picked,'Staff')+'<p>Bereitschaftsdienste und Aufgabenfristen für '+E(picked.name)+' werden in diesen Kalender übertragen.</p>';
@@ -53,6 +60,12 @@ function mgCalendarDelivery(s){
  return '<p>Aufgabenfristen: '+E(s.sent)+' von '+E(s.tasks)+' von Google bestätigt. Zielkalender: '+E(s.calendarId)+'</p>';
 }
 action=async function(button){
+ if(button.dataset.act==='userAccess'){
+  const u=myUsers().find(x=>x.id===button.dataset.id),op=button.dataset.operation;if(!u)return;
+  const question=op==='delete'?'Benutzerzugang von '+u.name+' dauerhaft löschen? Stunden, Berichte und Nachweise bleiben erhalten. Der Zugang kann danach nicht wieder aktiviert werden.':op==='block'?'Zugang von '+u.name+' sperren? Bestehende Anmeldungen werden beendet.':'Zugang von '+u.name+' wieder freigeben?';
+  if(!confirm(question))return;button.disabled=true;
+  try{const r=await api('userAccess',{id:u.id,operation:op});ST.edit='';ST.uiCalendarStaff='';await load({force:true});say(r.message);}catch(err){say(err.message,true);}finally{if(button.isConnected)button.disabled=false;}return;
+ }
  if(button.dataset.act==='calendarDeliveryStatus'){
   button.disabled=true;try{const result=await api('calendarAccountStatus',{companyId:firm().id,kind:button.dataset.kind,userId:button.dataset.user});const output=document.getElementById(button.dataset.output);if(output)output.innerHTML=mgCalendarDelivery(result.taskDelivery);}catch(err){say(err.message,true);}finally{if(button.isConnected)button.disabled=false;}return;
  }
