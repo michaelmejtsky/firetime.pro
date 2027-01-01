@@ -30,7 +30,7 @@ jobs:
         working-directory: cloudflare-native
       - name: Verify legacy source when its UI is still active
         run: |
-          if rg -q 'name="firetime-retired"' index.html; then
+          if grep -q 'name="firetime-retired"' index.html; then
             echo 'Legacy UI retired; production UI covered by native integration tests.'
           else
             node --test tests/*.test.cjs
