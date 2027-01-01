@@ -28,7 +28,13 @@ jobs:
         working-directory: cloudflare-native
       - run: npm run test:runtime
         working-directory: cloudflare-native
-      - run: node --test tests/*.test.cjs
+      - name: Verify legacy source when its UI is still active
+        run: |
+          if rg -q 'name="firetime-retired"' index.html; then
+            echo 'Legacy UI retired; production UI covered by native integration tests.'
+          else
+            node --test tests/*.test.cjs
+          fi
       - run: npm run bundle
         working-directory: cloudflare-native
       - uses: actions/upload-artifact@v4
