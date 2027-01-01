@@ -1,36 +1,14 @@
-name: FireTime Pro Dashboard Regression
+name: "FireTime Pro Dashboard Regression (ALT – stillgelegt)"
+# The legacy Pages application is retired. Native production checks are separate.
 on:
-  pull_request:
-    paths:
-      - 'index.html'
-      - 'tests/dashboard.test.cjs'
-      - 'tests/monthly-report-ui.test.cjs'
-      - 'tests/mobile-footer.test.cjs'
-      - 'tests/navigation-prefetch.test.cjs'
-      - '.github/workflows/dashboard-regression.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'tests/dashboard.test.cjs'
-      - 'tests/monthly-report-ui.test.cjs'
-      - 'tests/mobile-footer.test.cjs'
-      - 'tests/navigation-prefetch.test.cjs'
-      - '.github/workflows/dashboard-regression.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  test:
+  retired:
     runs-on: ubuntu-latest
     steps:
-      - name: Repository laden
-        uses: actions/checkout@v4
-      - name: Node.js einrichten
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Dashboard-Regressionstest
-        run: node --test tests/dashboard.test.cjs tests/monthly-report-ui.test.cjs tests/mobile-footer.test.cjs tests/navigation-prefetch.test.cjs
+      - name: Stilllegung bestätigen
+        run: |
+          echo 'Das alte FireTime wurde stillgelegt. Dieser Workflow führt keine Tests, Installation oder Veröffentlichung mehr aus.'
+          echo 'Neues FireTime: https://firetime-pro-neu.firetime-pro.workers.dev/'

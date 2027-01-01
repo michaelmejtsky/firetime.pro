@@ -1,29 +1,14 @@
-name: FireTime Pro Pausen Nachrichten
+name: "FireTime Pro Pausen Nachrichten (ALT – stillgelegt)"
+# The legacy Pages application is retired. Native production checks are separate.
 on:
-  pull_request:
-    paths:
-      - 'apps-script/Code.gs'
-      - 'index.html'
-      - 'tests/messages-pause.test.cjs'
-      - '.github/workflows/messages-pause-regression.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'apps-script/Code.gs'
-      - 'index.html'
-      - 'tests/messages-pause.test.cjs'
-      - '.github/workflows/messages-pause-regression.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  check:
+  retired:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node --test tests/*.test.cjs
+      - name: Stilllegung bestätigen
+        run: |
+          echo 'Das alte FireTime wurde stillgelegt. Dieser Workflow führt keine Tests, Installation oder Veröffentlichung mehr aus.'
+          echo 'Neues FireTime: https://firetime-pro-neu.firetime-pro.workers.dev/'

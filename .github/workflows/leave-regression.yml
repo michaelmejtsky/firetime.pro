@@ -1,27 +1,14 @@
-name: FireTime Pro Urlaub Regression
+name: "FireTime Pro Urlaub Regression (ALT – stillgelegt)"
+# The legacy Pages application is retired. Native production checks are separate.
 on:
-  pull_request:
-    paths:
-      - 'apps-script/Code.gs'
-      - 'index.html'
-      - 'tests/leave-self-service.test.cjs'
-      - 'tests/balance.test.cjs'
-      - '.github/workflows/leave-regression.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'apps-script/Code.gs'
-      - 'tests/leave-self-service.test.cjs'
-      - '.github/workflows/leave-regression.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  check:
+  retired:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node --test tests/leave-self-service.test.cjs tests/balance.test.cjs
+      - name: Stilllegung bestätigen
+        run: |
+          echo 'Das alte FireTime wurde stillgelegt. Dieser Workflow führt keine Tests, Installation oder Veröffentlichung mehr aus.'
+          echo 'Neues FireTime: https://firetime-pro-neu.firetime-pro.workers.dev/'
