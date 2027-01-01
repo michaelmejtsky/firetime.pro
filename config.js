@@ -1,7 +1,3 @@
-/**
- * FireTime Pro – public website configuration.
- * Paste ONLY the public Cloudflare Worker URL here. NO secrets.
- */
-
-window.FT_API_URL = 'https://firetime-pro-api.firetime-pro.workers.dev/api';
-
+// Old FireTime is retired; never submit new records to its API.
+window.FT_API_URL='';
+location.replace('https://firetime-pro-neu.firetime-pro.workers.dev/');
