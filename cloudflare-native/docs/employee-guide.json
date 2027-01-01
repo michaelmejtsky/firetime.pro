@@ -1,0 +1,787 @@
+{
+  "title": "FireTime Pro",
+  "subtitle": "Bedienungsanleitung für Mitarbeiter",
+  "date": "31.12.2026",
+  "url": "https://firetime-pro-neu.firetime-pro.workers.dev/",
+  "chapters": [
+    {
+      "id": "zugang",
+      "title": "Anmelden und die App einrichten",
+      "path": "Einladungs-E-Mail → Zugang aktivieren",
+      "blocks": [
+        {
+          "type": "h",
+          "text": "Beim ersten Mal"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Öffne die Einladungs-E-Mail von FireTime Pro und klicke auf den Aktivierungslink.",
+            "Lege dein Passwort fest. Es muss mindestens vier Zeichen haben.",
+            "Öffne anschließend <link href=\"https://firetime-pro-neu.firetime-pro.workers.dev/\" color=\"#2868c8\"><b>FireTime</b></link> und melde dich mit deiner E-Mail-Adresse und deinem Passwort an. Den Link und QR-Code findest du auch auf Seite 1."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Über <b>Angemeldet bleiben</b> bleibt der Zugang bis zu 30 Tage gespeichert. Auf einem gemeinsam verwendeten Gerät meldest du dich nach der Arbeit unter <b>Mehr → Abmelden</b> ab."
+        },
+        {
+          "type": "h",
+          "text": "Als App verwenden"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Gerät",
+            "So gehst du vor"
+          ],
+          "rows": [
+            [
+              "iPhone / iPad",
+              "FireTime in Safari öffnen. Teilen → Zum Home-Bildschirm. Danach FireTime über das neue Symbol öffnen."
+            ],
+            [
+              "Android",
+              "FireTime in Chrome öffnen. Über „App installieren“ oder das Browsermenü installieren."
+            ],
+            [
+              "Windows / PC",
+              "FireTime in Chrome oder Edge öffnen. „App installieren“ in der Adressleiste bzw. im Browsermenü wählen. Ein normales Browserfenster verwenden."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Die App und die Webseite verwenden denselben Zugang. Zum Installieren kannst du auch den Installationsbutton von FireTime öffnen; dort stehen die Schritte für dein Gerät."
+        },
+        {
+          "type": "p",
+          "text": "Richte anschließend die Push-Mitteilungen ein. Die einzelnen Schritte stehen auf der nächsten Seite."
+        },
+        {
+          "type": "box",
+          "title": "Der Einladungslink fehlt oder ist abgelaufen?",
+          "text": "Prüfe auch den Spamordner. Wenn die E-Mail fehlt oder der Link nicht mehr gilt, lass dir vom Firmenadmin eine neue Einladung schicken. Hast du dein Passwort vergessen, nutze „Passwort vergessen?“ auf der Anmeldeseite."
+        }
+      ],
+      "shortTitle": "Anmelden & App einrichten"
+    },
+    {
+      "id": "push",
+      "title": "Push-Mitteilungen aktivieren",
+      "path": "Mehr → Mein Konto → Benachrichtigungen",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Aktiviere Push einmal auf jedem Gerät, auf dem du FireTime-Mitteilungen erhalten möchtest. Das Anmelden allein schaltet die Mitteilungen noch nicht ein."
+        },
+        {
+          "type": "h",
+          "text": "Am iPhone / iPad vorbereiten"
+        },
+        {
+          "type": "p",
+          "text": "Öffne FireTime in <b>Safari</b>. Tippe auf <b>Teilen → Zum Home-Bildschirm → Hinzufügen</b>. Öffne FireTime danach über das neue Symbol am Home-Bildschirm. Die Aktivierung erfolgt in dieser installierten App."
+        },
+        {
+          "type": "p",
+          "text": "<b>Android oder PC:</b> Öffne FireTime in Chrome oder Edge und melde dich an. Am Android-Handy kannst du auch die installierte FireTime-App verwenden."
+        },
+        {
+          "type": "h",
+          "text": "In FireTime einschalten"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Mehr → Mein Konto</b> und klappe <b>Benachrichtigungen</b> auf.",
+            "Tippe auf <b>Status prüfen</b>. Warte, bis die Statusanzeige geladen ist.",
+            "Tippe auf <b>Push aktivieren</b>. Bestätige die Berechtigungsabfrage des Geräts bzw. Browsers mit <b>Erlauben</b> oder <b>Zulassen</b>.",
+            "Kontrolliere: <b>Hintergrund-Push: Push aktiv</b>, <b>Geräteberechtigung: Erlaubt</b> und <b>Dieses Gerät: Registriert</b>.",
+            "Tippe auf <b>Testbenachrichtigung senden</b>. Prüfe, ob die Mitteilung auf deinem Gerät erscheint."
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Anzeige / Problem",
+            "So gehst du weiter"
+          ],
+          "rows": [
+            [
+              "Blockiert",
+              "Erlaube die Mitteilungen für FireTime in den Geräte- bzw. Browsereinstellungen. Öffne FireTime danach erneut und prüfe den Status."
+            ],
+            [
+              "Nicht verfügbar / Aktivierungsbutton fehlt",
+              "Am iPhone die App vom Home-Bildschirm starten. Auf anderen Geräten einen Browser mit Push-Unterstützung verwenden."
+            ],
+            [
+              "Nicht eingerichtet / Prüfung fehlgeschlagen",
+              "Den Firmenadmin mit der angezeigten Meldung verständigen."
+            ],
+            [
+              "Push aktiv, aber keine Testnachricht",
+              "Mitteilungseinstellungen und Fokus / Nicht stören prüfen. Bleibt die Nachricht aus, den Firmenadmin informieren."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "„Zum Versand vorgemerkt“ bestätigt noch keinen Empfang. Kontrolliere, ob die Testnachricht tatsächlich auf deinem Gerät angekommen ist."
+        }
+      ],
+      "shortTitle": "Push-Mitteilungen aktivieren"
+    },
+    {
+      "id": "menues",
+      "title": "Wo du was findest",
+      "path": "Start · Zeit · Verfügbarkeit · Aufgaben · Mehr",
+      "blocks": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Menü",
+            "Dafür verwendest du es"
+          ],
+          "rows": [
+            [
+              "Start / Übersicht",
+              "Monatsstunden, Saldo, nächste Dienste und Resturlaub ansehen."
+            ],
+            [
+              "Zeit",
+              "Stempeluhr starten, Pausen erfassen, Arbeitszeiten nachtragen und korrigieren."
+            ],
+            [
+              "Verfügbarkeit",
+              "Für den ausgewählten Monat angeben, an welchen Tagen du Bereitschaft übernehmen kannst."
+            ],
+            [
+              "Aufgaben",
+              "Aufträge annehmen, Rückfragen stellen und die Erledigung mit Foto melden."
+            ],
+            [
+              "Mehr",
+              "Bereitschaft, Arbeitsdienstplan, Fahrzeuge, Monatsberichte, Gesamtstunden, Urlaub, Krankenstand, Mein Konto und die PDF-Anleitung öffnen."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Monat auswählen"
+        },
+        {
+          "type": "p",
+          "text": "In der Zeiterfassung, im Dienstplan und in den Berichten zeigt die Monatsauswahl, welchen Zeitraum du gerade ansiehst. Prüfe den Monat, bevor du Einträge kontrollierst oder einen Bericht einreichst. Für Verfügbarkeiten wählst du den Monat, für den du dich melden möchtest."
+        },
+        {
+          "type": "h",
+          "text": "Am Computer"
+        },
+        {
+          "type": "p",
+          "text": "Am größeren Bildschirm stehen die Menüpunkte links in der Seitenleiste. Die Funktionen sind dieselben wie am Handy. Eingeklappte Bereiche öffnest du durch Antippen der Überschrift."
+        },
+        {
+          "type": "box",
+          "title": "Ein Menüpunkt fehlt?",
+          "text": "Es werden nur die Funktionen angezeigt, die deine Firma freigeschaltet hat. Wenn du eine benötigte Funktion nicht siehst, wende dich an den Firmenadmin."
+        }
+      ],
+      "shortTitle": "Menüs & Monatsauswahl"
+    },
+    {
+      "id": "stempeluhr",
+      "title": "Arbeitszeit mit der Stempeluhr erfassen",
+      "path": "Zeit → Stempeluhr",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Zeit</b> und klappe <b>Stempeluhr</b> auf.",
+            "Wähle die <b>Tätigkeit</b>, zum Beispiel Objektkontrolle, Bereitschaftseinsatz, Wartungsarbeiten oder Büro. Trage bei Bedarf den Einsatzort und eine Bemerkung ein.",
+            "Tippe bei Arbeitsbeginn auf <b>Arbeit beginnen</b>. Kontrolliere, ob die laufende Arbeitszeit angezeigt wird.",
+            "Wenn du Pause machst, tippe auf <b>Pause beginnen</b>. Mit <b>Pause beenden</b> läuft die Arbeitszeit weiter.",
+            "Tippe am tatsächlichen Arbeitsende auf <b>Arbeit beenden</b>. Prüfe danach den gespeicherten Eintrag unter den Arbeitszeiten des Monats."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Bereitschaftseinsatz"
+        },
+        {
+          "type": "p",
+          "text": "Wähle <b>Bereitschaftseinsatz</b> und starte die Uhr ab der tatsächlichen Abfahrt. Beende sie nach dem Einsatz beim tatsächlichen Ende bzw. der Rückkehr. Diese Tätigkeit kannst du auch nachts starten. Sie läuft über 19 Uhr und über Mitternacht weiter, bis du sie beendest."
+        },
+        {
+          "type": "h",
+          "text": "Andere Tätigkeiten und 19 Uhr"
+        },
+        {
+          "type": "p",
+          "text": "Andere Tätigkeiten werden automatisch um 19 Uhr beendet. Einen Beginn nach 19 Uhr erfasst du über <b>Arbeitszeit nachtragen</b>. Hast du nach 19 Uhr weitergearbeitet, korrigiere den gespeicherten Eintrag auf das tatsächliche Ende."
+        },
+        {
+          "type": "box",
+          "title": "Die Uhr wurde nicht gestartet oder vergessen?",
+          "text": "Trage die Arbeitszeit mit dem tatsächlichen Beginn und Ende nach. Starte keine zweite Buchung über denselben Zeitraum. Einen bereits gespeicherten Eintrag kannst du über „Bearbeiten“ korrigieren, solange der Monat noch offen ist."
+        }
+      ],
+      "shortTitle": "Stempeluhr"
+    },
+    {
+      "id": "nachtragen",
+      "title": "Arbeitszeit nachtragen und korrigieren",
+      "path": "Zeit → Arbeitszeit nachtragen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Zeit</b> und wähle den gewünschten Monat.",
+            "Klappe <b>Arbeitszeit nachtragen</b> auf. Wähle die Tätigkeit und trage <b>Beginn / Abfahrt</b> sowie <b>Ende / Rückkehr</b> mit Datum und Uhrzeit ein. Bei einem Einsatz über Mitternacht liegt das Enddatum am Folgetag.",
+            "Prüfe die Pause. Unter <b>Pause eintragen</b> kannst du die tatsächlich genommenen Minuten angeben. Unter <b>Ort & Beschreibung</b> stehen die weiteren Angaben.",
+            "Tippe auf <b>Arbeitszeit speichern</b>. Der Eintrag muss anschließend in der Monatsliste stehen."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Die Pause richtig angeben"
+        },
+        {
+          "type": "p",
+          "text": "Der Haken <b>30 Minuten Pause bei mehr als 6 Stunden berücksichtigen</b> ergänzt bei mehr als sechs Stunden mindestens 30 Minuten. Lass ihn nur gesetzt, wenn diese Pause tatsächlich genommen wurde. Bereits eingetragene Pausen werden dabei nicht nochmals zusätzlich abgezogen."
+        },
+        {
+          "type": "p",
+          "text": "Für eine andere Pausendauer entfernst du den Haken und trägst die tatsächlichen Minuten ein. Wenn du keine Pause gemacht hast, entferne den Haken und trage 0 ein. FireTime kann den Eintrag zur Prüfung markieren."
+        },
+        {
+          "type": "h",
+          "text": "Eintrag ändern oder löschen"
+        },
+        {
+          "type": "p",
+          "text": "Tippe in der Monatsliste auf den Eintrag. Über <b>Bearbeiten</b> korrigierst du die Angaben und speicherst erneut. <b>Löschen</b> entfernt eine falsche Buchung nach Bestätigung. Bei einem bereits eingereichten oder freigegebenen Monat wende dich an den Firmenadmin."
+        },
+        {
+          "type": "box",
+          "title": "Bereitschaft und Objektkontrolle bei BSB3100",
+          "text": "Während einer Objektkontrolle bleibt die Bereitschaft bestehen. Erfasse die Kontrolle unter der Tätigkeit „Objektkontrolle / Begehung“; ihre Dauer zählt zusätzlich als aktive Arbeitszeit. Ein Bereitschaftseinsatz wird ab Abfahrt als „Bereitschaftseinsatz“ erfasst und für seine Dauer von der Bereitschaft abgezogen. Die Zeiten stehen im Bericht in getrennten Bereichen."
+        }
+      ],
+      "shortTitle": "Nachtragen & Pausen"
+    },
+    {
+      "id": "verfuegbarkeit",
+      "title": "Verfügbarkeit für Bereitschaften abgeben",
+      "path": "Verfügbarkeit → Monat wählen → Tage auswählen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Verfügbarkeit</b>. Wähle den Monat über die Monatsauswahl oder tippe ihn unter <b>Meine Abgaben</b> an.",
+            "Öffne <b>Tage auswählen</b>. Jeder Fingertipp schaltet einen Tag weiter: <b>Offen → Kann → Nein → Offen</b>.",
+            "Markiere jeden Tag. Mit <b>Alle verfügbar</b> bzw. <b>Alle nicht verfügbar</b> kannst du den ganzen Monat vorbelegen und danach einzelne Tage ändern.",
+            "Tippe auf <b>Zwischenspeichern</b>, wenn du später weiterarbeiten möchtest.",
+            "Sind alle Tage markiert, tippe auf <b>Verbindlich abgeben</b> und bestätige. Kontrolliere danach, ob der Monat als <b>Abgegeben</b> angezeigt wird."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Was wird wann gespeichert?"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Aktion",
+            "Ergebnis"
+          ],
+          "rows": [
+            [
+              "Tage antippen",
+              "Die Auswahl wird als Entwurf auf diesem Gerät gesichert. Sie bleibt auch nach einem Neuladen erhalten."
+            ],
+            [
+              "Zwischenspeichern",
+              "Der Zwischenstand wird im System gespeichert und kann später weiterbearbeitet werden."
+            ],
+            [
+              "Verbindlich abgeben",
+              "Deine Meldung ist für die Bereitschaftsplanung freigegeben. Danach kann nur der Firmenadmin Änderungen vornehmen."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Wenn du von einem anderen Gerät weiterarbeiten möchtest, speichere vorher im System zwischen. Der lokale Entwurf allein wird nicht auf andere Geräte übertragen."
+        },
+        {
+          "type": "box",
+          "title": "Abgabetermin",
+          "text": "Bei BSB3100 erfolgt die Meldung grundsätzlich bis zum 20. des Vormonats, sofern der Firmenadmin keine andere Frist vorgibt. Gib auch dann ab, wenn du an keinem Tag verfügbar bist: „Alle nicht verfügbar“ wählen und verbindlich abgeben. Eine Verfügbarkeitsmeldung ist noch keine Diensteinteilung."
+        }
+      ],
+      "shortTitle": "Verfügbarkeit"
+    },
+    {
+      "id": "bereitschaft",
+      "title": "Dienste ansehen und bestätigen",
+      "path": "Mehr → Bereitschaftsplan",
+      "blocks": [
+        {
+          "type": "h",
+          "text": "Deine Bereitschaften"
+        },
+        {
+          "type": "p",
+          "text": "Wähle im <b>Bereitschaftsplan</b> den Monat. Die Bereiche <b>Eingeteilt</b>, <b>Bestätigung offen</b> und <b>Bestätigt</b> zeigen deine Dienste nach ihrem Stand. Im Bereitschaftskalender kannst du einen Tag antippen und die Einteilung ansehen."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Öffne nach einem geleisteten Dienst <b>Bestätigung offen</b>.",
+            "Prüfe Beginn und Ende des Dienstes bzw. deines Dienstabschnitts.",
+            "Tippe auf <b>Dienst bestätigen</b> und bestätige nur den tatsächlich geleisteten Dienst. Danach findest du ihn unter <b>Bestätigt</b>."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bei BSB3100 ist eine Bereitschaft üblicherweise von 7 Uhr bis 7 Uhr am Folgetag eingeteilt. Maßgeblich sind immer die angezeigten Anfangs- und Endzeiten. Ein Einsatz während der Bereitschaft wird zusätzlich unter „Zeit“ erfasst."
+        },
+        {
+          "type": "h",
+          "text": "Einen Dienst oder Teil davon übergeben"
+        },
+        {
+          "type": "p",
+          "text": "Öffne <b>Bereitschaft tauschen oder übergeben</b>. Wähle deinen Dienstabschnitt, den Zeitraum und unter <b>Kollege übernimmt</b> die Person. Sende die Anfrage mit <b>Übernahme anfragen</b>. Die Übergabe gilt erst, wenn der Kollege unter <b>Offene Übernahmen</b> auf <b>Übernehmen</b> tippt. Solange die Zustimmung fehlt, ist die Übergabe nicht abgeschlossen."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "24 Stunden Bereitschaft",
+            "Ergebnis im Bericht"
+          ],
+          "rows": [
+            [
+              "Darin 2 Stunden Objektkontrolle, ohne Pause",
+              "24 Stunden Bereitschaft und 2 Stunden aktive Arbeitszeit."
+            ],
+            [
+              "Darin 2 Stunden Bereitschaftseinsatz, ohne Pause",
+              "22 Stunden Bereitschaft und 2 Stunden aktive Arbeitszeit."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Für die Beispiele: Bestätige den Bereitschaftsdienst und speichere die aktive Arbeit unter „Zeit“. Bereitschaft und Arbeitszeit bleiben getrennte Stundenarten."
+        },
+        {
+          "type": "h",
+          "text": "Arbeitsdienstplan"
+        },
+        {
+          "type": "p",
+          "text": "Der <b>Arbeitsdienstplan</b> unter <b>Mehr</b> zeigt die vom Firmenadmin veröffentlichten Arbeitstermine, etwa „Objektkontrollen am Dienstag, 8 bis 12 Uhr“. Der <b>Bereitschaftsplan</b> teilt dagegen die Rufbereitschaft ein. Geplante Arbeitstermine erzeugen keine Arbeitsstunden; die tatsächliche Arbeit erfasst du unter <b>Zeit</b>. Wenn deine Firma keine solchen Termine plant, bleibt dieser Plan leer."
+        }
+      ],
+      "shortTitle": "Bereitschaft & Arbeitsdienstplan"
+    },
+    {
+      "id": "fahrzeuge",
+      "shortTitle": "Fahrzeuge reservieren",
+      "title": "Fahrzeuge ansehen und reservieren",
+      "path": "Mehr → Fahrzeuge",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hier siehst du die Fahrzeugreservierungen der Firma. Bei BSB3100 sind Skoda, Cupra, Bus, Crafter, Reno 4 und Reno 5 vorgesehen. Alle Reservierungen stehen im gemeinsamen Fahrzeugkalender."
+        },
+        {
+          "type": "h",
+          "text": "Reservierungen ansehen"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Wähle oben den <b>Monat</b>. Unter <b>Fahrzeug anzeigen</b> kannst du die Liste auf ein Fahrzeug einschränken.",
+            "Tippe im Kalender auf einen <b>Tag</b>. Darunter stehen die Reservierungen mit Name, Beginn und Ende. Mit <b>Alle Tage anzeigen</b> öffnest du wieder die ganze Monatsliste.",
+            "Mit <b>Aktualisieren</b> lädst du den aktuellen Stand. Die Fahrzeugkarten zeigen „Jetzt frei“, „Jetzt reserviert“ oder „Gesperrt“. Eine sofortige Sperre gilt bis zur Freigabe. Bei einer zeitlichen Sperre steht der Zeitraum auf der Fahrzeugkarte; davor und danach kannst du buchen. Nach dem Ende der Sperre ist das Fahrzeug automatisch wieder buchbar."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Fahrzeug buchen"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Fahrzeug reservieren</b> und wähle das <b>Fahrzeug</b>. Dein Name ist bereits eingetragen. Der Firmenadmin kann auch für einen Mitarbeiter buchen.",
+            "Trage unter <b>Beginn</b> das <b>Datum von</b> und die <b>Uhrzeit von</b> ein. Unter <b>Ende</b> stehen <b>Datum bis</b> und <b>Uhrzeit bis</b>. Für mehrere Tage wählst du dort das Rückgabedatum, z. B. 15.01., 08:00 bis 17.01., 16:00.",
+            "Tippe auf <b>Verfügbarkeit prüfen</b>. Ist das Fahrzeug frei, tippe auf <b>Reservieren</b>. Beim Speichern wird der Zeitraum nochmals geprüft.",
+            "Kontrolliere, ob die Buchung als <b>Reserviert</b> in der Liste steht. Sie wird auch in den bestehenden BSB-Fahrzeugkalender eingetragen."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Reservierung stornieren"
+        },
+        {
+          "type": "p",
+          "text": "Öffne deinen Eintrag und tippe auf <b>Reservierung stornieren</b>. Bestätige die Rückfrage. Mitarbeiter dürfen ihre eigenen FireTime-Reservierungen stornieren; der Firmenadmin darf alle FireTime-Reservierungen der Firma stornieren. Ältere Einträge, die direkt in Google erstellt wurden, werden dort bearbeitet."
+        },
+        {
+          "type": "box",
+          "title": "Die Reservierung wurde noch nicht bestätigt?",
+          "text": "„Wird geprüft“ ist noch keine bestätigte Buchung. Nutze beim Eintrag „Status prüfen“. Bei „Nicht reserviert“ oder „Überschneidung“ wähle einen anderen Zeitraum. Der Firmen- oder Systemadmin kann Fahrzeuge sofort oder für einen Zeitraum mit Datum und Uhrzeit sperren. Vorhandene Reservierungen bleiben stehen; kläre bei Bedarf eine Stornierung mit dem Firmenadmin."
+        }
+      ]
+    },
+    {
+      "id": "aufgaben",
+      "title": "Aufgaben bearbeiten",
+      "path": "Aufgaben → Aufgabe öffnen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne unter <b>Neu</b> den Auftrag durch Antippen des Titels. Lies die Beschreibung und prüfe die Frist sowie vorhandene Anhänge.",
+            "Tippe auf <b>Aufgabe annehmen</b>. Du findest den Auftrag danach unter <b>Angenommen</b>.",
+            "Führe die Arbeit durch. Öffne anschließend den Auftrag und wähle unter <b>Dokumentationsfoto</b> ein Foto aus. Eine Bemerkung ist optional.",
+            "Tippe auf <b>Erledigt melden</b>. Die Aufgabe steht danach unter <b>Erledigt</b> und wartet auf die Kontrolle des Firmenadmins."
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Stand",
+            "Was du damit machst"
+          ],
+          "rows": [
+            [
+              "Neu · rot",
+              "Auftrag lesen und annehmen."
+            ],
+            [
+              "Angenommen · gelb",
+              "Arbeit durchführen und die Erledigung melden."
+            ],
+            [
+              "Erledigt · grün",
+              "Die Meldung wurde zur Kontrolle abgegeben."
+            ],
+            [
+              "Zurückgesendet · rot",
+              "Grund im Verlauf lesen, erneut annehmen und nachbessern."
+            ],
+            [
+              "Abgeschlossen · neutral",
+              "Vom Firmenadmin abgeschlossen; unter „Abgeschlossene Aufgaben“ nachlesen."
+            ],
+            [
+              "Widerrufen",
+              "Vom Aufgabenersteller zurückgenommen. Du musst die Aufgabe nicht mehr bearbeiten. Der Fristtermin wird aus deinem Kalender entfernt."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Rückfragen und Anhänge"
+        },
+        {
+          "type": "p",
+          "text": "Unter <b>Rückfrage & Anhänge</b> kannst du dem Firmenadmin eine Nachricht zur Aufgabe schicken. Antworten und der Grund einer Rücksendung stehen im <b>Verlauf</b>. Für eine zurückgesendete Aufgabe meldest du die Erledigung nach der Nacharbeit erneut mit einem Dokumentationsfoto."
+        },
+        {
+          "type": "p",
+          "text": "Für das Erledigungsfoto werden JPG und PNG verwendet. Bei einer Rückfrage kannst du auch ein PDF anhängen. Die Dateigrenze beträgt 10 MB je Anhang. „Erledigt“ meldest du selbst; „Abgeschlossen“ setzt der Firmenadmin nach der Kontrolle."
+        },
+        {
+          "type": "p",
+          "text": "Der Aufgabenersteller kann eine aktive Aufgabe über <b>Aufgabe widerrufen</b> zurücknehmen. Du findest sie anschließend im Reiter <b>Widerrufen</b>. Verlauf und Nachweise bleiben lesbar. Die Aufgabe kann dort nicht mehr bearbeitet werden. Im Detail steht, ob Google die Entfernung des Fristtermins bestätigt hat oder noch eine Übertragung bzw. ein Fehler offen ist."
+        }
+      ],
+      "shortTitle": "Aufgaben"
+    },
+    {
+      "id": "urlaub",
+      "title": "Urlaub beantragen und ändern",
+      "path": "Mehr → Urlaub",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Urlaub</b> und klappe <b>Urlaub beantragen</b> auf.",
+            "Trage unter <b>Von</b> und <b>Bis</b> den Zeitraum ein. Ein Grund ist optional.",
+            "Tippe auf <b>Urlaub beantragen</b>. Dein Antrag erscheint unter <b>Offen</b>.",
+            "Kontrolliere später den Stand. Erst unter <b>Genehmigt</b> ist der Urlaub freigegeben."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Solange der Antrag offen ist"
+        },
+        {
+          "type": "p",
+          "text": "Mit <b>Bearbeiten</b> kannst du die Angaben ändern. Über <b>Zurückziehen</b> nimmst du einen noch offenen Antrag zurück."
+        },
+        {
+          "type": "h",
+          "text": "Bereits genehmigten Urlaub stornieren"
+        },
+        {
+          "type": "p",
+          "text": "Öffne den genehmigten Urlaub und tippe auf <b>Stornierung beantragen</b>. Bis zur Entscheidung des Firmenadmins bleibt die Stornierung offen. Der Antrag ist damit noch nicht endgültig storniert und die Urlaubstage werden noch nicht zurückgebucht."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Reiter",
+            "Inhalt"
+          ],
+          "rows": [
+            [
+              "Offen",
+              "Offene Urlaubsanträge und noch offene Stornierungen."
+            ],
+            [
+              "Genehmigt",
+              "Freigegebene Urlaube."
+            ],
+            [
+              "Storniert / abgelehnt",
+              "Zurückgezogene, abgelehnte und stornierte Anträge."
+            ],
+            [
+              "Aktuell im Urlaub",
+              "Genehmigte Urlaube, die gerade laufen."
+            ]
+          ]
+        },
+        {
+          "type": "box",
+          "title": "Dein Urlaubskonto",
+          "text": "Oben siehst du Resturlaub und Jahresanspruch. Unter „Urlaubskonto & Auszüge“ findest du die Buchungen und die Historie. Stimmt der Stand nicht, lass ihn vom Firmenadmin prüfen. Bei flexibler Arbeitszeit können die Urlaubseinheiten erst bei der Freigabe bewertet werden."
+        }
+      ],
+      "shortTitle": "Urlaub"
+    },
+    {
+      "id": "krank",
+      "title": "Krankenstand melden und Auszüge holen",
+      "path": "Mehr → Krankenstand",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Krankenstand</b>.",
+            "Trage <b>Beginn</b> und <b>Ende</b> mit Datum und Uhrzeit ein. Im Hinweisfeld sind organisatorische Angaben möglich; trage dort keine Diagnose ein.",
+            "Tippe auf <b>Krankenstand erfassen</b>. Die Meldung steht anschließend in deiner Liste.",
+            "Prüfe bei einer betroffenen Bereitschaft zusätzlich die Diensteinteilung und verständige den Firmenadmin wegen der Vertretung."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Der Firmenadmin prüft die Meldung und eine mögliche Stundengutschrift. Die Erfassung allein bedeutet noch keine freigegebene Arbeitszeit- oder Bereitschaftsgutschrift. Die in der Firma vereinbarte Krankmeldung ersetzt du durch den Eintrag nicht."
+        },
+        {
+          "type": "h",
+          "text": "Urlaubs- und Krankenstandshistorie ansehen"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Mehr → Urlaub → Urlaubskonto & Auszüge</b>.",
+            "Wähle unter <b>Von Jahr</b> und <b>Bis Jahr</b> den gewünschten Zeitraum.",
+            "Öffne die Jahresübersicht oder die jeweilige Historie. Über <b>Aktualisieren</b> lädst du den aktuellen Stand.",
+            "Mit <b>PDF-Auszug erstellen und archivieren</b> erstellst du einen Auszug. Bereits gespeicherte Dokumente findest du unter <b>Gespeicherte PDFs anzeigen</b>."
+          ]
+        },
+        {
+          "type": "box",
+          "title": "Ein Wert ist noch nicht zugeordnet?",
+          "text": "Ältere Urlaubsbestände oder eine noch offene Bewertung können in der Historie gesondert ausgewiesen werden. Ändere deswegen keine Arbeitszeiten als Ausgleich. Kläre die Zuordnung mit dem Firmenadmin."
+        }
+      ],
+      "shortTitle": "Krankenstand & Auszüge"
+    },
+    {
+      "id": "berichte",
+      "title": "Monatsbericht kontrollieren und einreichen",
+      "path": "Mehr → Monatsberichte",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Öffne <b>Monatsberichte</b> und wähle den richtigen Monat.",
+            "Prüfe Monatssoll, Arbeitszeit und Monatssaldo. Kontrolliere unter <b>Zeit</b> auch die einzelnen Buchungen und Pausen sowie unter <b>Bereitschaftsplan</b> die noch offenen Dienstbestätigungen.",
+            "Ergänze oder korrigiere fehlende Angaben, bevor du abgibst.",
+            "Tippe auf <b>Monat einreichen</b> und bestätige. Der Stand wechselt auf <b>Eingereicht</b>. Danach sind die Buchungen für eigene Änderungen gesperrt."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Findet der Firmenadmin einen Fehler, kann er den Monat zurückgeben. Korrigiere dann die betreffenden Einträge und reiche den Monat erneut ein. Einen bereits freigegebenen Monat lässt du durch den Firmenadmin klären."
+        },
+        {
+          "type": "h",
+          "text": "PDF und Archiv"
+        },
+        {
+          "type": "p",
+          "text": "Öffne <b>PDF & Archiv</b>: <b>PDF herunterladen</b> erstellt eine Datei für dein Gerät. <b>PDF erstellen & speichern</b> legt eine Version im Firmenarchiv ab. Über <b>PDF-Archiv</b> rufst du gespeicherte Berichte auf. Am Handy musst du je nach Browser noch „Öffnen“, „Teilen“ oder „In Dateien sichern“ wählen."
+        },
+        {
+          "type": "h",
+          "text": "Monat und Jahr auseinanderhalten"
+        },
+        {
+          "type": "p",
+          "text": "Bereitschaft wird getrennt von aktiver Arbeitszeit ausgewiesen. Unter <b>Mein Jahr</b> findest du die Jahresansicht. Über <b>Mehr → Gesamtstunden</b> siehst du die Jahresübersicht und den laufenden Saldo. Vergleiche deshalb den Monatssaldo nicht direkt mit einem Gesamtsaldo über mehrere Monate."
+        },
+        {
+          "type": "box",
+          "title": "Ein PDF ist keine Monatsabgabe",
+          "text": "Herunterladen oder Archivieren reicht den Monat nicht ein. Maßgeblich ist der Stand des Monatsberichts. Nach der Abgabe muss „Eingereicht“ stehen."
+        }
+      ],
+      "shortTitle": "Monatsberichte"
+    },
+    {
+      "id": "konto",
+      "title": "Kalender und Anmeldedaten verwalten",
+      "path": "Mehr → Mein Konto",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Öffne <b>Mein Google-Kalender</b> und wähle <b>Google Kalender verbinden</b>. Melde dich bei Google an und bestätige den Kalenderzugriff. Wähle anschließend einen vorhandenen Kalender und tippe auf <b>Kalender prüfen und speichern</b>. Alternativ kannst du die Kalender-ID eingeben. Ein neu erfundener Name oder ein normaler Kalender-Link ist keine Kalender-ID."
+        },
+        {
+          "type": "p",
+          "text": "Der Firmenadmin kann dir unter <b>Mitarbeiter → Kalender</b> einen persönlichen Kalender zuordnen. Frage zuerst nach, ob bereits ein Kalender für dich vorgesehen ist. Veröffentlichte Bereitschaften und Aufgaben mit Frist werden dorthin übertragen. Die Google-Verbindung allein veröffentlicht noch keinen Dienstplan."
+        },
+        {
+          "type": "p",
+          "text": "Fehlt ein Aufgabentermin, tippe unter „Mein Google-Kalender“ auf <b>Aufgaben-Kalender prüfen</b>. Dort siehst du, ob noch eine Kalenderauswahl fehlt, die Übertragung vorgemerkt ist oder Google einen Fehler gemeldet hat. Aufgabenfristen stehen als <b>ganztägige Termine am Fälligkeitstag</b> im ausgewählten Kalender."
+        },
+        {
+          "type": "h",
+          "text": "Passwort und Abmelden"
+        },
+        {
+          "type": "p",
+          "text": "Unter <b>Passwort ändern</b> gibst du das bisherige und das neue Passwort ein und speicherst. Bei einem vergessenen Passwort kannst du einen Rücksetzlink per E-Mail anfordern. <b>Abmelden</b> findest du unter „Mehr“ bzw. am Computer in der Seitenleiste."
+        },
+        {
+          "type": "h",
+          "text": "Anmelde-E-Mail ändern"
+        },
+        {
+          "type": "p",
+          "text": "Öffne unter „Mein Konto“ den Punkt <b>Anmelde-E-Mail ändern</b>. Trage die neue Adresse und dein aktuelles Passwort ein und tippe auf <b>E-Mail speichern</b>. Beim nächsten Login verwendest du die neue Adresse; dein Passwort bleibt gleich. Der Firmenadmin kann die Adresse auch unter <b>Mitarbeiter → Bearbeiten</b> korrigieren."
+        }
+      ],
+      "shortTitle": "Kalender & Anmeldedaten"
+    },
+    {
+      "id": "ausbildungen",
+      "title": "Ausbildungen und Fristen prüfen",
+      "path": "Mehr → Mein Konto → Ausbildungen & Brandschutzpass",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hier siehst du deine hinterlegten Ausbildungen und die letzte Brandschutz-Weiterbildung. Der Firmenadmin pflegt diese Angaben. Wenn ein Kurs oder ein Weiterbildungsdatum fehlt, gib den Nachweis an ihn weiter."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Brandschutzpass",
+            "Bedeutung in FireTime"
+          ],
+          "rows": [
+            [
+              "Gültig",
+              "Die hinterlegte Weiterbildung liegt innerhalb der fünfjährigen Frist."
+            ],
+            [
+              "Weiterbildung einplanen",
+              "Die Frist läuft in höchstens 18 Monaten ab. Vereinbare rechtzeitig eine Weiterbildung."
+            ],
+            [
+              "Abgelaufen",
+              "Die hinterlegte Fünfjahresfrist ist überschritten."
+            ],
+            [
+              "Noch kein Datum",
+              "Es ist keine letzte Weiterbildung eingetragen; eine Gültigkeit kann nicht angezeigt werden."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Beim Brandschutzpass wird ab 18 Monaten vor Ablauf eine Erinnerung an dich und die Firmenadmins vorgemerkt. Nach einer absolvierten Weiterbildung trägt der Firmenadmin das neue Datum ein."
+        },
+        {
+          "type": "h",
+          "text": "Feuerlöscher- und RWA-Fachkundige"
+        },
+        {
+          "type": "p",
+          "text": "Für <b>Fachkundiger Feuerlöscher ÖNORM F 1053</b> und <b>Fachkundiger Feuerlöscher ÖNORM F 1056</b> berechnet FireTime drei Jahre Gültigkeit ab letzter Weiterbildung. Die Erinnerung erfolgt nach zwei Jahren, ein Jahr vor Ablauf. Bei <b>Fachkundiger - Rauch-Wärme-Abzugsanlage</b> bleibt es bei fünf Jahren Gültigkeit und Erinnerung nach vier Jahren."
+        },
+        {
+          "type": "p",
+          "text": "Unter jeder dieser Ausbildungen siehst du die letzte Weiterbildung, das Ablaufdatum und den Beginn der Erinnerung. Fehlt das Datum, steht dort „Noch kein Datum“. Gib den Weiterbildungsnachweis an deinen Firmenadmin weiter; er trägt das Datum unter <b>Mitarbeiter → Qualifikationen &amp; Brandschutzpass</b> ein. Ein Häkchen allein bestätigt kein aktuelles Weiterbildungsdatum."
+        },
+        {
+          "type": "box",
+          "title": "Nach einer Weiterbildung",
+          "text": "Kontrolliere, ob bei der richtigen Ausbildung das neue Datum eingetragen ist. Die Frist wird daraus neu berechnet. Die Seminare „Technik-Seminar BMA“, „Technik-Seminar Sprinkler“ und „Technik-Seminar RWA“ werden getrennt von den Fachkundigen-Ausbildungen geführt."
+        }
+      ],
+      "shortTitle": "Ausbildungen & Fristen"
+    },
+    {
+      "id": "fehler",
+      "title": "Fehler melden und Unterstützung bekommen",
+      "shortTitle": "Fehler & Unterstützung",
+      "path": "Bei Fehlermeldungen",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Was du siehst",
+            "Was du tust"
+          ],
+          "rows": [
+            [
+              "Speichern fehlgeschlagen",
+              "Fehlermeldung lesen. Prüfen, ob der Eintrag trotzdem bereits in der Liste steht, bevor du ihn nochmals anlegst."
+            ],
+            [
+              "Keine Verbindung / Seite lädt",
+              "Internet prüfen und die App neu öffnen. Noch offene Formulare werden nicht automatisch im System gespeichert. Für Verfügbarkeiten gibt es den lokalen Entwurf."
+            ],
+            [
+              "Monat gesperrt / Änderung nicht möglich",
+              "Den Firmenadmin um Prüfung bzw. Rückgabe des Monats bitten."
+            ],
+            [
+              "Keine E-Mail oder Push-Mitteilung",
+              "Spamordner bzw. Geräteberechtigung prüfen. Bleibt die Nachricht aus, den Firmenadmin verständigen."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bei einer Fehlermeldung schicke dem Firmenadmin den betroffenen Monat, den Menüpunkt und einen Screenshot der Meldung. So lässt sich der Eintrag gezielt prüfen."
+        }
+      ]
+    }
+  ]
+}
